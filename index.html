@@ -2,9 +2,11 @@
 <html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
+    <script>try{var d=document.documentElement,th=localStorage.getItem("chronicle_theme"),lg=localStorage.getItem("chronicle_lang");if(th)d.setAttribute("data-theme",th);if(lg){d.lang=lg;d.dir=lg==="ar"?"rtl":"ltr";}}catch(e){}</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Chronicle">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Chronicle | Personal Media Archive</title>
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -15,7 +17,7 @@
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* --- THEME & VARIABLES --- */
         :root {
@@ -591,6 +593,143 @@
         html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::after { animation: none !important; transition: none !important; }
         @media (prefers-reduced-motion: reduce) { html:not([data-fx="full"]) * { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
     </style>
+    <style id="v4-css">
+/* ===== Chronicle v4: iOS polish, sidebar, AI, RTL, API-key cards ===== */
+
+/* --- 1) iOS: stop Safari auto-zooming into fields (needs >= 16px). Pinch-zoom stays enabled. --- */
+@media (hover: none) and (pointer: coarse) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="hidden"]),
+    select, textarea, .input, .cs-trigger { font-size: 16px !important; }
+}
+button, .btn, .nav-item, .bottom-tab-btn, .ai-fab, a { touch-action: manipulation; }
+.btn:active, .nav-item:active, button.ai-retry:active, .ai-stop:active { transform: scale(0.97); filter: brightness(0.92); }
+.nav-items, .ai-messages, .content-area { overscroll-behavior: contain; }
+@media (hover: none) { .input { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* --- 2) Sidebar: backdrop, close button, safe on phones --- */
+.sidebar-backdrop { display: none; }
+.sidebar-close { display: none; }
+@media (max-width: 768px) {
+    .sidebar { width: min(84vw, 300px); z-index: 120; transition: transform 0.32s cubic-bezier(.2,.8,.2,1), visibility 0s linear 0.32s; visibility: hidden;
+        padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); box-shadow: none; }
+    .sidebar.open { visibility: visible; transition: transform 0.32s cubic-bezier(.2,.8,.2,1), visibility 0s; box-shadow: 0 0 40px rgba(0,0,0,0.5); }
+    .sidebar-backdrop { display: block; position: fixed; inset: 0; z-index: 110; background: rgba(0,0,0,0.55); opacity: 0; pointer-events: none;
+        transition: opacity 0.28s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .sidebar-backdrop.show { opacity: 1; pointer-events: auto; }
+    .sidebar-close { display: inline-flex; align-items: center; justify-content: center; margin-inline-start: auto; width: 40px; height: 40px;
+        border-radius: 50%; background: var(--surface-hover); color: var(--text); flex-shrink: 0; }
+    .sidebar-close:active { transform: scale(0.9); }
+    body.sidebar-open .content-area { overflow: hidden; }
+    .sidebar.dragging { transition: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .sidebar, .sidebar-backdrop { transition-duration: 0.01ms !important; }
+}
+
+/* --- 3) AI assistant: live activity, streaming, errors --- */
+.ai-bubble { overflow-wrap: anywhere; }
+@media (max-width: 768px) { .ai-bubble { max-width: 88%; } }
+.ai-bubble.enter { animation: aiBubbleIn 0.28s cubic-bezier(.2,.8,.2,1); }
+@keyframes aiBubbleIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+.ai-bubble-error { border-color: var(--danger); }
+.ai-bubble-error .ai-err-detail { display: block; margin-top: 0.35rem; font-size: 0.74rem; color: var(--text-muted); direction: ltr; text-align: start; unicode-bidi: plaintext; }
+.ai-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.ai-retry { padding: 0.4rem 0.9rem; border-radius: 999px; background: var(--primary); color: #fff; font-size: 0.82rem; font-weight: 600; display: inline-flex; align-items: center; gap: 0.35rem; }
+.ai-retry.secondary { background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); }
+
+.ai-live { min-width: 190px; white-space: normal; }
+.ai-activity { display: flex; align-items: center; gap: 0.55rem; font-size: 0.82rem; color: var(--text-muted); }
+.ai-orb { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+    background: conic-gradient(from 0deg, transparent 0 25%, var(--primary) 100%);
+    -webkit-mask: radial-gradient(circle, transparent 5px, #000 6px); mask: radial-gradient(circle, transparent 5px, #000 6px);
+    animation: aiSpin 0.9s linear infinite; }
+@keyframes aiSpin { to { transform: rotate(360deg); } }
+.ai-stage { color: var(--text); font-weight: 500; animation: aiStageIn 0.3s ease; }
+@keyframes aiStageIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+.ai-typing { display: inline-flex; gap: 3px; align-items: center; }
+.ai-typing i { width: 4px; height: 4px; border-radius: 50%; background: var(--primary); opacity: 0.35; animation: aiThinkingBounce 1.1s ease-in-out infinite; }
+.ai-typing i:nth-child(2) { animation-delay: 0.15s; } .ai-typing i:nth-child(3) { animation-delay: 0.3s; }
+.ai-elapsed { margin-inline-start: auto; font-variant-numeric: tabular-nums; font-size: 0.74rem; opacity: 0.8; }
+.ai-bar { position: relative; height: 3px; border-radius: 3px; background: color-mix(in srgb, var(--primary) 18%, transparent); overflow: hidden; margin-top: 0.55rem; }
+.ai-bar::after { content: ''; position: absolute; inset: 0; background: var(--primary); border-radius: 3px; transform-origin: left center;
+    animation: aiIndeterminate 1.4s ease-in-out infinite; }
+[dir="rtl"] .ai-bar::after { transform-origin: right center; }
+.ai-bar.determinate::after { animation: none; transform: scaleX(var(--p, 0)); transition: transform 0.3s ease; }
+@keyframes aiIndeterminate { 0% { transform: translateX(-100%) scaleX(0.4); } 100% { transform: translateX(100%) scaleX(0.4); } }
+[dir="rtl"] .ai-bar:not(.determinate)::after { animation-direction: reverse; }
+.ai-partial { margin-top: 0.5rem; line-height: 1.5; white-space: pre-wrap; }
+.ai-partial:empty { display: none; }
+.ai-partial.ai-caret::after { content: ''; display: inline-block; width: 2px; height: 1em; vertical-align: text-bottom; margin-inline-start: 2px; background: var(--primary); animation: aiBlink 1s steps(2) infinite; }
+@keyframes aiBlink { 50% { opacity: 0; } }
+.ai-sub { margin-top: 0.4rem; font-size: 0.72rem; color: var(--text-muted); }
+.ai-sub:empty { display: none; }
+.ai-stop { margin-top: 0.6rem; padding: 0.35rem 0.85rem; border-radius: 999px; background: var(--surface-hover); border: 1px solid var(--border); color: var(--text); font-size: 0.8rem; }
+#aiSendBtn.is-stop { background: var(--danger); color: #fff; }
+#aiInput { max-height: 120px; line-height: 1.4; }
+
+.ai-fab.ai-running::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; border: 2px solid transparent; border-top-color: var(--primary); animation: aiSpin 0.9s linear infinite; }
+.ai-fab.ai-unread::before { content: ''; position: absolute; top: 2px; inset-inline-end: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--success); border: 2px solid var(--bg); }
+.nav-ai-dot { margin-inline-start: auto; width: 8px; height: 8px; border-radius: 50%; background: var(--success); }
+.nav-ai-dot.running { background: var(--primary); animation: aiPulse 1.2s ease-in-out infinite; }
+@keyframes aiPulse { 50% { transform: scale(1.5); opacity: 0.5; } }
+#aiMiniToast { position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); left: 50%; transform: translate(-50%, -140%); z-index: 500; max-width: min(92vw, 420px);
+    background: var(--surface); border: 1px solid var(--primary); color: var(--text); padding: 0.65rem 1rem; border-radius: 999px; font-size: 0.85rem;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4); transition: transform 0.35s cubic-bezier(.2,.8,.2,1); cursor: pointer; }
+#aiMiniToast.show { transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce), (hover: none) and (prefers-reduced-motion: reduce) {
+    .ai-orb, .ai-typing i, .ai-bar::after, .ai-partial.ai-caret::after, .ai-fab.ai-running::after, .nav-ai-dot.running, .ai-bubble.enter, .ai-stage { animation: none !important; }
+}
+html[data-fx="off"] .ai-orb, html[data-fx="off"] .ai-bubble.enter { animation: none !important; }
+
+/* --- 4) Arabic / RTL --- */
+html[dir="rtl"] * { letter-spacing: 0 !important; }
+html[dir="rtl"] body, html[dir="rtl"] button, html[dir="rtl"] input, html[dir="rtl"] textarea, html[dir="rtl"] select {
+    font-family: 'Inter', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] h4, html[dir="rtl"] .brand, html[dir="rtl"] .brand-lg {
+    font-family: 'Outfit', 'IBM Plex Sans Arabic', system-ui, sans-serif; }
+html[dir="rtl"] body { line-height: 1.65; }
+html[dir="rtl"] .ai-bubble { line-height: 1.75; }
+.media-title, .sr-title, .sr-meta, .acc-name, .rank-title { unicode-bidi: plaintext; text-align: start; }
+.contact-link > span:last-child { direction: ltr; unicode-bidi: isolate; text-align: start; }
+.ltr-field, .key-input { direction: ltr; text-align: start; unicode-bidi: plaintext; }
+.toast { right: auto; inset-inline-end: 20px; }
+@media (max-width: 480px) { .toast { inset-inline-end: 12px; inset-inline-start: 12px; } }
+bdi { unicode-bidi: isolate; }
+
+/* --- 5) API key cards --- */
+.key-intro { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.9rem; line-height: 1.55; }
+.key-card { background: var(--bg); background: color-mix(in srgb, var(--bg) 60%, transparent); border: 1px solid var(--border); border-radius: 14px; padding: 0.95rem; margin-bottom: 0.9rem; }
+.key-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem; }
+.key-head strong { font-size: 0.98rem; }
+.key-badge { font-size: 0.68rem; font-weight: 700; padding: 0.15rem 0.55rem; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+.key-badge.required { background: var(--primary); border-color: var(--primary); color: #fff; }
+.key-saved { color: var(--success); font-weight: 600; font-size: 0.8rem; margin-inline-start: auto; }
+.key-desc { color: var(--text-muted); font-size: 0.82rem; line-height: 1.55; margin-bottom: 0.7rem; }
+.key-links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.7rem; }
+.key-links a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.55rem 1rem; border-radius: 10px; font-size: 0.88rem; font-weight: 600; background: var(--primary); color: #fff; }
+.key-links a.secondary { background: var(--surface-hover); color: var(--text); border: 1px solid var(--border); }
+.key-links a:active { transform: scale(0.97); }
+.key-steps { margin-bottom: 0.7rem; font-size: 0.82rem; color: var(--text-muted); }
+.key-steps summary { cursor: pointer; color: var(--text); font-weight: 600; padding: 0.2rem 0; }
+.key-steps ol { margin: 0.4rem 0 0; padding-inline-start: 1.4rem; line-height: 1.7; }
+.key-input-row { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; }
+.key-input-row .input { margin-bottom: 0; flex: 1; min-width: 0; }
+.key-icon-btn { flex-shrink: 0; min-width: 44px; border-radius: var(--radius); background: var(--surface-hover); border: 1px solid var(--border); color: var(--text); font-size: 0.8rem; padding: 0 0.7rem; }
+.key-actions { display: flex; gap: 0.5rem; }
+.key-actions .btn { flex: 1; }
+.key-status { font-size: 0.8rem; margin-top: 0.5rem; min-height: 1.1em; }
+.key-status.ok { color: var(--success); } .key-status.bad { color: var(--danger); } .key-status.wait { color: var(--text-muted); }
+
+/* Burgundy: native controls (scrollbars, pickers) match the dark surface */
+[data-theme="burgundy"] { color-scheme: dark; }
+
+/* --- 6) iPhone PWA: keep the header clear of the status bar / notch --- */
+.header { height: calc(60px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); flex-shrink: 0; }
+#loginScreen { padding-top: calc(1.5rem + env(safe-area-inset-top, 0px)); }
+.ai-chat-card-v4 { height: calc(100vh - 180px); height: calc(100dvh - 180px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); min-height: 300px; max-height: none; }
+@media (min-width: 769px) { .ai-chat-card-v4 { height: calc(100dvh - 160px - env(safe-area-inset-top, 0px)); } }
+
+    </style>
 </head>
 <body>
 
@@ -992,7 +1131,7 @@
                 schedule: "Airing Schedule", airingDay: "Airing Day", airingTime: "Airing Time", notAiring: "Not scheduled",
                 daySat: "Saturday", daySun: "Sunday", dayMon: "Monday", dayTue: "Tuesday", dayWed: "Wednesday", dayThu: "Thursday", dayFri: "Friday",
                 scheduleEmpty: "No airing days set for what you're watching yet. Edit an item to add one.", scheduleDesc: "Shows you're currently watching, grouped by the day new episodes air.",
-                animeMovie: "Animation Movies", totalEpisodesWatched: "Episodes Watched", totalMoviesWatched: "Movies Watched",
+                animeMovie: "Animation Movies", animemovie: "Animation Movies", totalEpisodesWatched: "Episodes Watched", totalMoviesWatched: "Movies Watched",
                 insightAnime: "Anime", insightSeries: "TV Series", insightGames: "Games", insightMovies: "Movies & Animation Movies",
                 titlesLabel: "titles", episodesLabel: "episodes", timeSpentLabel: "Time spent", dayShort: "d", hourShort: "h", minuteShort: "m",
                 unlockedAch: "Unlocked", lockedAch: "Locked",
@@ -1005,7 +1144,7 @@
                 ai: "AI", aiTitle: "AI Assistant", aiPlaceholder: "e.g. Add Iron Man 1, 2, 3 and change the theme to ocean...",
                 aiSend: "Send", aiThinking: "Thinking...", aiClear: "Clear chat",
                 aiWelcome: "Hi! Tell me what to add or change - e.g. \"Add Iron Man 1&2&3, Avengers 1&2&3 and Wakanda as movies\" or \"switch to the ocean theme\". I can handle several requests at once.",
-                aiKeyMissing: "No Gemini API key is set. Go to Settings → Gemini API Key, add your free key from Google AI Studio, and try again.",
+                aiKeyMissing: "No Gemini API key is set yet. Open Settings → API keys, tap “Get API Key”, paste your free key, then try again.",
                 aiError: "Something went wrong talking to Gemini.", aiItemsAdded: "Added to your library", aiItemsSkipped: "Already in your library, skipped", aiItemsDeleted: "Removed from your library", aiThemeChanged: "Theme changed",
                 geminiKeyLabel: "Gemini API Key", geminiKeyDesc: "Needed for the AI Assistant tab. Get a free key at aistudio.google.com/apikey — it's stored only on this device and is never uploaded anywhere.",
                 geminiKeyPlaceholder: "Paste your Gemini API key here", geminiKeySave: "Save key", geminiKeyClear: "Remove key",
@@ -1015,8 +1154,8 @@
                 removeFromFav: "Remove from Favorites", markCompleted: "Mark as Completed"
             },
             ar: {
-                appName: "سجلّاتي", dashboard: "الرئيسية", library: "مكتبتي", watchingNow: "أشاهدها الآن",
-                completed: "منتهية", planTo: "قائمة الانتظار", favorites: "المفضلة", rankings: "الأفضل 10",
+                appName: "سجلّاتي", dashboard: "الرئيسية", library: "مكتبتي", watchingNow: "أتابعها حاليًا",
+                completed: "مكتملة", planTo: "قائمة الانتظار", favorites: "المفضلة", rankings: "أفضل 10",
                 achievements: "الإنجازات", timeline: "السجل الزمني", statistics: "الإحصائيات", settings: "الإعدادات",
                 addNew: "إضافة", addNewItem: "إضافة عنصر جديد", title: "العنوان *", category: "الفئة", status: "الحالة", selectCategory: "اختر الفئة...",
                 rating: "التقييم (من 1 إلى 10)", year: "سنة الإصدار", coverImage: "صورة الغلاف", notes: "ملاحظات",
@@ -1025,18 +1164,18 @@
                 all: "الكل", anime: "أنمي", movie: "أفلام", series: "مسلسلات", game: "ألعاب", music: "موسيقى", search: "ابحث...",
                 artist: "الفنان", album: "الألبوم", listen: "استماع", musicPlayerNote: "يُبث مباشرة من يوتيوب - بدون حساب أو تحميل.",
                 musicLoading: "جارٍ إيجاد فيديو يعمل...", musicUnavailable: "تعذّر إيجاد فيديو قابل للتشغيل لهذه الأغنية. جرّب مجدداً، أو عدّل اسم الفنان لمطابقة أدق.",
-                musicKeyError: "مشكلة بمفتاح YouTube API - تأكد إنك فعّلت 'YouTube Data API v3' لهذا المفتاح من Google Cloud Console.",
+                musicKeyError: "مشكلة في مفتاح YouTube API — تأكّد من تفعيل «YouTube Data API v3» لهذا المفتاح في Google Cloud Console.",
                 episodes: "إجمالي الحلقات", seasons: "عدد المواسم", duration: "المدة (بالدقائق)", platform: "المنصة", hoursPlayed: "ساعات اللعب",
                 language: "اللغة", theme: "المظهر", exportData: "تصدير نسخة احتياطية", importData: "استيراد نسخة احتياطية",
                 achievementUnlocked: "إنجاز جديد!", nothingHere: "لا توجد عناصر بعد، ابدأ بإضافة أول عنصر!",
-                rankDesc: "اسحب العناصر المكتملة وأفلتها لترتيب أفضل 10 لديك.", recentlyAdded: "أُضيف مؤخرًا",
+                rankDesc: "اسحب العناصر المكتملة وأفلتها لترتيب قائمة أفضل 10 لديك.", recentlyAdded: "أُضيف مؤخرًا",
                 games: "الألعاب", movies: "الأفلام",
                 schedule: "جدول العرض", airingDay: "يوم الحلقة", airingTime: "وقت الحلقة", notAiring: "غير محدد",
                 daySat: "السبت", daySun: "الأحد", dayMon: "الإثنين", dayTue: "الثلاثاء", dayWed: "الأربعاء", dayThu: "الخميس", dayFri: "الجمعة",
                 scheduleEmpty: "لا يوجد أي عنصر تشاهده الآن له يوم عرض محدد. عدّل عنصرًا لإضافة يوم العرض.", scheduleDesc: "العناصر التي تشاهدها حاليًا، مُرتّبة حسب يوم صدور الحلقة الجديدة.",
-                animeMovie: "أفلام الأنيميشن", totalEpisodesWatched: "الحلقات المُشاهدة", totalMoviesWatched: "الأفلام المُشاهدة",
+                animeMovie: "أفلام الأنيميشن", animemovie: "أفلام الأنيميشن", totalEpisodesWatched: "الحلقات المُشاهدة", totalMoviesWatched: "الأفلام المُشاهدة",
                 insightAnime: "الأنمي", insightSeries: "المسلسلات", insightGames: "الألعاب", insightMovies: "الأفلام وأفلام الأنيميشن",
-                titlesLabel: "عنوانًا", episodesLabel: "حلقة", timeSpentLabel: "الوقت المُستغرق", dayShort: "ي", hourShort: "س", minuteShort: "د",
+                titlesLabel: "عنوان", episodesLabel: "حلقة", timeSpentLabel: "الوقت المُستغرق", dayShort: "ي", hourShort: "س", minuteShort: "د",
                 unlockedAch: "مفتوحة", lockedAch: "مقفلة",
                 contactMe: "تواصل معي", aboutApp: "عن التطبيق", version: "الإصدار", createdBy: "صُنع بواسطة",
                 resetLibrary: "إعادة تعيين مكتبتي", resetConfirm: "سيؤدي هذا لحذف كل الأنمي والأفلام والمسلسلات والألعاب التي أضفتها نهائيًا، على هذا الجهاز وعلى Drive بعد المزامنة. لا يمكن التراجع عن هذا. هل تريد المتابعة؟",
@@ -1044,17 +1183,17 @@
                 avgRating: "متوسط التقييم", highRatedLabel: "الأعلى تقييمًا (9+)", favoritesLabel: "المفضلة",
                 sortBy: "الترتيب حسب", sortName: "الاسم", sortRating: "التقييم", sortYear: "سنة الإصدار", sortDateAdded: "تاريخ الإضافة", sortAsc: "تصاعدي", sortDesc: "تنازلي",
                 moveUp: "تحريك للأعلى", moveDown: "تحريك للأسفل",
-                ai: "الذكاء الاصطناعي", aiTitle: "المساعد الذكي", aiPlaceholder: "مثال: أضف Iron Man 1&2&3 وغيّر الثيم إلى المحيط...",
+                ai: "الذكاء الاصطناعي", aiTitle: "المساعد الذكي", aiPlaceholder: "مثال: أضف Iron Man 1&2&3 وغيّر المظهر إلى المحيط…",
                 aiSend: "إرسال", aiThinking: "جارٍ التفكير...", aiClear: "مسح المحادثة",
-                aiWelcome: "أهلًا! أخبرني بما تريد إضافته أو تغييره - مثلاً \"أضف Iron Man 1&2&3 وAvengers 1&2&3 وWakanda كأفلام\" أو \"غيّر الثيم إلى المحيط\". يمكنني تنفيذ عدة طلبات دفعة واحدة.",
-                aiKeyMissing: "لم يتم إعداد مفتاح Gemini API. اذهب إلى الإعدادات ← مفتاح Gemini API، أضف مفتاحك المجاني من Google AI Studio، ثم أعد المحاولة.",
-                aiError: "حدث خطأ أثناء التواصل مع Gemini.", aiItemsAdded: "تمت الإضافة لمكتبتك", aiItemsSkipped: "موجودة مسبقًا، تم تخطّيها", aiItemsDeleted: "تم حذفها من مكتبتك", aiThemeChanged: "تم تغيير الثيم",
+                aiWelcome: "أهلًا! أخبرني بما تريد إضافته أو تغييره، مثل «أضف Iron Man 1&2&3 وAvengers 1&2&3 وWakanda كأفلام» أو «غيّر المظهر إلى المحيط». يمكنني تنفيذ عدة طلبات دفعة واحدة.",
+                aiKeyMissing: "لم يتم إعداد مفتاح Gemini بعد. افتح الإعدادات ← مفاتيح الخدمات، ثم اضغط «احصل على المفتاح» وألصق مفتاحك المجاني، وبعدها أعد المحاولة.",
+                aiError: "حدث خطأ أثناء التواصل مع Gemini.", aiItemsAdded: "تمت الإضافة لمكتبتك", aiItemsSkipped: "موجودة مسبقًا، تم تخطّيها", aiItemsDeleted: "تم حذفها من مكتبتك", aiThemeChanged: "تم تغيير المظهر",
                 geminiKeyLabel: "مفتاح Gemini API", geminiKeyDesc: "مطلوب لتبويب المساعد الذكي. احصل على مفتاح مجاني من aistudio.google.com/apikey — يُخزَّن فقط على هذا الجهاز ولا يُرفع لأي مكان أبدًا.",
                 geminiKeyPlaceholder: "ألصق مفتاح Gemini API هنا", geminiKeySave: "حفظ المفتاح", geminiKeyClear: "إزالة المفتاح",
                 geminiKeySaved: "تم حفظ مفتاح Gemini API.", geminiKeyRemoved: "تمت إزالة مفتاح Gemini API.", geminiKeySet: "المفتاح مُعدّ ✓",
                 youtubeKeyLabel: "مفتاح YouTube API", youtubeKeyDesc: "اختياري - يحسّن موثوقية زر \"استماع\" بالموسيقى. احصل على مفتاح مجاني من console.cloud.google.com (فعّل \"YouTube Data API v3\") — يُخزَّن فقط على هذا الجهاز ولا يُرفع لأي مكان أبدًا.",
                 youtubeKeyPlaceholder: "ألصق مفتاح YouTube API هنا", youtubeKeySaved: "تم حفظ مفتاح YouTube API.", youtubeKeyRemoved: "تمت إزالة مفتاح YouTube API.",
-                removeFromFav: "إزالة من المفضلة", markCompleted: "وضع علامة كمكتملة"
+                removeFromFav: "إزالة من المفضلة", markCompleted: "تعيين كمكتمل"
             }
         };
 
@@ -1139,7 +1278,7 @@
         const GOOGLE_CLIENT_ID = "758332199660-euui3k1lqp6rtubopkpfouj0ccb515nr.apps.googleusercontent.com";
         const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile";
         const DRIVE_FILE_NAME = "chronicle_data.json";
-        const APP_VERSION = "3.0.0"; // bump this whenever the app is meaningfully updated
+        const APP_VERSION = "4.0.0"; // bump this whenever the app is meaningfully updated
 
         // --- LIVE SEARCH API KEYS ---
         // Anime uses Jikan (MyAnimeList) + AniList together - neither needs a key.
@@ -1640,7 +1779,7 @@
                 }
             } catch (e) {
                 console.error('Background sync failed', e);
-                setSyncStatus((state.settings.lang === 'ar' ? '⚠ تعذرت المزامنة، سيُعاد المحاولة لاحقًا' : '⚠ Sync failed, will retry later'), true);
+                setSyncStatus((state.settings.lang === 'ar' ? '⚠ تعذّرت المزامنة، سيُعاد المحاولة لاحقًا' : '⚠ Sync failed, will retry later'), true);
             }
         }
 
@@ -1679,7 +1818,7 @@
             } else if (isGuest()) {
                 setSyncStatus('', false);
             } else {
-                setSyncStatus(state.settings.lang === 'ar' ? '⚠ الاتصال مفقود - سيُحفظ في Drive فور عودته' : '⚠ Connection lost - will save to Drive once back online', true);
+                setSyncStatus(state.settings.lang === 'ar' ? '⚠ لا يوجد اتصال بالإنترنت - سيُحفظ في Drive فور عودته' : '⚠ Connection lost - will save to Drive once back online', true);
             }
         }
 
@@ -1731,7 +1870,7 @@
         async function saveStateToDrive() {
             if (!accessToken) return;
             if (!navigator.onLine) {
-                setSyncStatus(state.settings.lang === 'ar' ? '⚠ الاتصال مفقود - سيُحفظ في Drive فور عودته' : '⚠ Connection lost - will save to Drive once back online', true);
+                setSyncStatus(state.settings.lang === 'ar' ? '⚠ لا يوجد اتصال بالإنترنت - سيُحفظ في Drive فور عودته' : '⚠ Connection lost - will save to Drive once back online', true);
                 return;
             }
             setSyncStatus(state.settings.lang === 'ar' ? 'جارٍ الحفظ...' : 'Saving...', false);
@@ -1775,7 +1914,7 @@
 
         function manualSaveToDrive() {
             if (!navigator.onLine) {
-                setSyncStatus(state.settings.lang === 'ar' ? '⚠ الاتصال مفقود - سيُحفظ في Drive فور عودته' : '⚠ Connection lost - will save to Drive once back online', true);
+                setSyncStatus(state.settings.lang === 'ar' ? '⚠ لا يوجد اتصال بالإنترنت - سيُحفظ في Drive فور عودته' : '⚠ Connection lost - will save to Drive once back online', true);
                 return;
             }
             clearTimeout(saveTimeout);
@@ -1891,7 +2030,7 @@
             navMenu.innerHTML = menu.map(item => {
                 if(item.sep) return `<div style="height:1px; background:var(--border); margin: 0.5rem 1.5rem;"></div>`;
                 return `
-                    <div id="nav-${item.id}" class="nav-item ${currentView === item.id ? 'active' : ''}" onclick="navigate('${item.id}')">
+                    <div id="nav-${item.id}" class="nav-item ${currentView === item.id ? 'active' : ''}" onclick="navFromMenu('${item.id}')">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${item.icon}"/></svg>
                         <span>${t(item.id)}</span>
                     </div>
@@ -2322,7 +2461,7 @@
                         <div class="timeline-date">${item.dateAdded.split('T')[0]}</div>
                         <div class="timeline-content">
                             <strong style="color:var(--primary)">Added:</strong> ${item.title} 
-                            <span class="badge" style="position:static; padding: 2px 6px; font-size:10px; margin-left:8px;">${t(item.category)}</span>
+                            <span class="badge" style="position:static; padding: 2px 6px; font-size:10px; margin-inline-start:8px;">${t(item.category)}</span>
                         </div>
                     </div>
                 `).join('') + `</div>`;
@@ -2400,28 +2539,6 @@
                         </select>
 
                         <div style="height:1px; background:var(--border); margin: 1rem 0;"></div>
-
-                        <label>${t('geminiKeyLabel')} ${getGeminiKey() ? `<span style="color:var(--success); font-weight:600;">— ${t('geminiKeySet')}</span>` : ''}</label>
-                        <p style="color:var(--text-muted); font-size:0.8rem; margin-top:-0.5rem;">${t('geminiKeyDesc')}</p>
-                        <div class="flex gap-2">
-                            <input type="password" id="geminiKeyInput" class="input" style="margin-bottom:0;" placeholder="${t('geminiKeyPlaceholder')}" value="${getGeminiKey()}">
-                        </div>
-                        <div class="flex gap-4">
-                            <button class="btn btn-primary" style="flex:1" onclick="saveGeminiKeyFromSettings()">${t('geminiKeySave')}</button>
-                            <button class="btn btn-surface" style="flex:1" onclick="clearGeminiKeyFromSettings()">${t('geminiKeyClear')}</button>
-                        </div>
-
-                        <div style="height:1px; background:var(--border); margin: 1rem 0;"></div>
-
-                        <label>${t('youtubeKeyLabel')} ${getYoutubeKey() ? `<span style="color:var(--success); font-weight:600;">— ${t('geminiKeySet')}</span>` : ''}</label>
-                        <p style="color:var(--text-muted); font-size:0.8rem; margin-top:-0.5rem;">${t('youtubeKeyDesc')}</p>
-                        <div class="flex gap-2">
-                            <input type="password" id="youtubeKeyInput" class="input" style="margin-bottom:0;" placeholder="${t('youtubeKeyPlaceholder')}" value="${getYoutubeKey()}">
-                        </div>
-                        <div class="flex gap-4">
-                            <button class="btn btn-primary" style="flex:1" onclick="saveYoutubeKeyFromSettings()">${t('geminiKeySave')}</button>
-                            <button class="btn btn-surface" style="flex:1" onclick="clearYoutubeKeyFromSettings()">${t('geminiKeyClear')}</button>
-                        </div>
 
 ${renderExtraSettings()}
                         <div style="height:1px; background:var(--border); margin: 1rem 0;"></div>
@@ -2530,101 +2647,15 @@ ${renderExtraSettings()}
         }
 
         // --- AI ASSISTANT (Gemini) ---
-        // In-memory chat log only (not persisted/synced) - just for this session's conversation.
+        // The chat UI, streaming, retry/cancel and persistence live in the "Chronicle v4 add-ons"
+        // script at the bottom of this file (renderAI, renderAIMessages, sendAIMessage, ...).
         let aiChatLog = [];
         let aiBusy = false;
-
-        const VALID_THEMES = ['chronicle', 'dark', 'light', 'cyberpunk', 'ocean', 'forest', 'purple-galaxy', 'amoled', 'sunset', 'mint', 'rose', 'slate', 'aurora', 'royal', 'crimson', 'sakura', 'coffee', 'matrix', 'burgundy'];
-        const VALID_CATEGORIES = ['anime', 'animemovie', 'movie', 'series', 'game', 'music'];
-        const VALID_STATUSES = ['completed', 'watching', 'planto', 'dropped'];
-
-        function renderAI(container) {
-            container.innerHTML = `
-                <div class="card ai-chat-card" style="max-width:700px; margin:0 auto; display:flex; flex-direction:column; height:calc(100vh - 160px); height:calc(100dvh - 160px);">
-                    <div class="flex justify-between items-center" style="margin-bottom:0.75rem;">
-                        <h3 style="font-family:var(--font-display);">${t('aiTitle')}</h3>
-                        <button class="btn btn-surface" style="padding:0.35rem 0.7rem; font-size:0.8rem;" onclick="clearAIChat()">${t('aiClear')}</button>
-                    </div>
-                    <div id="aiMessages" class="ai-messages"></div>
-                    <div class="flex gap-2" style="margin-top:0.75rem;">
-                        <textarea id="aiInput" class="input" style="margin-bottom:0; resize:none;" rows="2" placeholder="${t('aiPlaceholder')}" onkeydown="handleAIKeydown(event)"></textarea>
-                        <button class="btn btn-primary" id="aiSendBtn" style="align-self:flex-end;" onclick="sendAIMessage()">${t('aiSend')}</button>
-                    </div>
-                </div>
-            `;
-            renderAIMessages();
-        }
-
-        function renderAIMessages() {
-            const wrap = document.getElementById('aiMessages');
-            if (!wrap) return;
-            if (aiChatLog.length === 0) {
-                wrap.innerHTML = `<div class="ai-bubble ai-bubble-bot">${t('aiWelcome')}</div>`;
-            } else {
-                wrap.innerHTML = aiChatLog.map(m => m.thinking
-                    ? `<div class="ai-bubble ai-bubble-bot ai-thinking"><span class="ai-thinking-dot"></span><span class="ai-thinking-dot"></span><span class="ai-thinking-dot"></span></div>`
-                    : `<div class="ai-bubble ${m.role === 'user' ? 'ai-bubble-user' : 'ai-bubble-bot'}">${escapeHtml(m.text)}</div>`
-                ).join('');
-            }
-            wrap.scrollTop = wrap.scrollHeight;
-        }
 
         function escapeHtml(str) {
             const d = document.createElement('div');
             d.innerText = str == null ? '' : String(str);
             return d.innerHTML;
-        }
-
-        function handleAIKeydown(e) {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendAIMessage();
-            }
-        }
-
-        function clearAIChat() {
-            aiChatLog = [];
-            renderAIMessages();
-        }
-
-        async function sendAIMessage() {
-            if (aiBusy) return;
-            const input = document.getElementById('aiInput');
-            const text = input.value.trim();
-            if (!text) return;
-
-            if (!getGeminiKey()) {
-                aiChatLog.push({ role: 'user', text });
-                aiChatLog.push({ role: 'bot', text: t('aiKeyMissing') });
-                renderAIMessages();
-                input.value = '';
-                return;
-            }
-
-            aiChatLog.push({ role: 'user', text });
-            input.value = '';
-            aiBusy = true;
-            const sendBtn = document.getElementById('aiSendBtn');
-            if (sendBtn) sendBtn.disabled = true;
-            aiChatLog.push({ role: 'bot', text: t('aiThinking'), thinking: true });
-            renderAIMessages();
-
-            try {
-                const result = await callGeminiAI(text);
-                aiChatLog.pop(); // remove "thinking" placeholder
-                const summary = await applyAIActions(result.actions || []);
-                let replyText = result.reply || '';
-                if (summary) replyText = (replyText ? replyText + '\n\n' : '') + summary;
-                aiChatLog.push({ role: 'bot', text: replyText || t('aiError') });
-            } catch (err) {
-                console.error('Gemini AI error', err);
-                aiChatLog.pop();
-                aiChatLog.push({ role: 'bot', text: t('aiError') + ' (' + err.message + ')' });
-            } finally {
-                aiBusy = false;
-                if (sendBtn) sendBtn.disabled = false;
-                renderAIMessages();
-            }
         }
 
         // Builds a compact summary of what's already in the user's library (title, category,
@@ -2643,7 +2674,7 @@ ${renderExtraSettings()}
         // Sends the user's message to Gemini along with a system instruction describing
         // the app's data model, and asks for a strict JSON response containing a short
         // reply plus a list of structured actions (add_item / change_theme) to execute.
-        async function callGeminiAI(userText) {
+        async function callGeminiAI(userText, task) {
             const systemInstruction = `You are the in-app assistant for "Chronicle", a personal media tracker (anime, animation movies, movies, TV series, video games, music).
 The user will ask you things in English or Arabic, sometimes shorthand (e.g. "Iron man 1&2&3" means three separate items: "Iron Man", "Iron Man 2", "Iron Man 3"). Expand shorthand like "123" or "1&2&3" after a title into that many separate numbered/titled entries using your knowledge of the real franchise entries when you know them. For a request like "add the whole MCU", use your knowledge of the real Marvel Cinematic Universe release list (movies AND relevant series) to generate the actual entries - don't just add one vague "MCU" item.
 Each message includes a JSON array called CURRENT_LIBRARY with the user's existing items (title, category, year, status). Use it to:
@@ -2673,46 +2704,15 @@ Rules:
 - Be decisive, not cautious: if the user gives you a list of titles (even a plain list of just movies, just games, just songs, etc. with no extra detail), add every one of them as "add_item" actions right away using your best judgment for category/year/status. Do NOT reply asking the user to clarify or confirm first - a partial or single-category list is a perfectly normal request, not something that needs clarification. Only ask a clarifying question in "reply" (with empty "actions") when the request is genuinely impossible to act on at all (e.g. no title given whatsoever).
 - If the user asks you to delete/remove an existing item (matched against CURRENT_LIBRARY), always include a "delete_item" action for it - never refuse and never just say you can't. If they then also ask to re-add it (e.g. "delete X and add it again", "remove X then re-add it as watching"), include both the "delete_item" action and a fresh "add_item" action for it in the same response - deletes are applied before adds, so this works even though the title still matches CURRENT_LIBRARY right now.`;
 
-            // Multi-turn memory: send the actual conversation so far (skipping the transient
-            // "thinking" placeholder), not just this one message - otherwise the AI has no idea
-            // what it just said or asked and ends up repeating itself / re-asking from scratch.
-            // CURRENT_LIBRARY is attached only to the newest user message so it always reflects
-            // the freshest state without bloating every older turn. Capped to the last ~10 turns.
-            const historyLog = aiChatLog.filter(m => !m.thinking).slice(-20);
-            const history = historyLog.map((m, idx, arr) => {
-                const isLastUserMsg = idx === arr.length - 1 && m.role === 'user';
-                const text = isLastUserMsg
-                    ? `CURRENT_LIBRARY = ${buildLibraryContextForAI()}\n\nUser message: ${m.text}`
-                    : m.text;
-                return { role: m.role === 'user' ? 'user' : 'model', parts: [{ text }] };
-            });
-
+            // Multi-turn memory + streaming live in the v4 add-ons (aiBuildHistory / aiStreamGemini):
+            // the conversation so far is sent (errors/cancelled notes excluded), CURRENT_LIBRARY is
+            // attached to the newest user message, and the answer is streamed back progressively.
             const body = {
                 systemInstruction: { parts: [{ text: systemInstruction }] },
-                contents: history.length ? history : [{ role: 'user', parts: [{ text: `CURRENT_LIBRARY = ${buildLibraryContextForAI()}\n\nUser message: ${userText}` }] }],
+                contents: aiBuildHistory(userText),
                 generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
             };
-
-            const res = await geminiFetch(body);
-
-            if (!res.ok) {
-                const errText = await res.text().catch(() => '');
-                throw new Error('HTTP ' + res.status + ' ' + errText.slice(0, 150));
-            }
-
-            const data = await res.json();
-            const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-            let parsed;
-            try {
-                parsed = JSON.parse(rawText);
-            } catch (e) {
-                // Fallback: try to pull a JSON object out of the text in case the model
-                // wrapped it in something unexpected.
-                const match = rawText.match(/\{[\s\S]*\}/);
-                if (match) parsed = JSON.parse(match[0]);
-                else throw new Error('Could not parse AI response');
-            }
-            return parsed;
+            return aiStreamGemini(body, task);
         }
 
         // Looks up full details (cover, year, rating, duration, episodes, seasons, platform) for
@@ -2775,13 +2775,15 @@ Rules:
 
             // Fetch covers for every new item in parallel so a big batch (e.g. "add the whole MCU")
             // doesn't add them one slow request at a time.
+            if (window.__aiProgressInit) window.__aiProgressInit(addActions.length);
             const results = await Promise.all(addActions.map(async (action, idx) => {
                 const key = normalizeTitleForMatch(action.title);
-                if (existingKeys.has(key)) return { skipped: true, title: action.title };
+                if (existingKeys.has(key)) { if (window.__aiProgress) window.__aiProgress(); return { skipped: true, title: action.title }; }
                 existingKeys.add(key); // guard against duplicates within the same batch too
                 const category = VALID_CATEGORIES.includes(action.category) ? action.category : 'movie';
                 const status = VALID_STATUSES.includes(action.status) ? action.status : 'completed';
                 const match = await fetchCoverForAI(action.title, category, action.artist);
+                if (window.__aiProgress) window.__aiProgress();
                 const item = {
                     id: (Date.now() + idx).toString(),
                     title: String(action.title),
@@ -2824,10 +2826,10 @@ Rules:
             }
 
             const parts = [];
-            if (deletedTitles.length > 0) parts.push('🗑️ ' + t('aiItemsDeleted') + ': ' + deletedTitles.join(', '));
-            if (addedTitles.length > 0) parts.push('✅ ' + t('aiItemsAdded') + ': ' + addedTitles.join(', '));
-            if (skippedTitles.length > 0) parts.push('↷ ' + t('aiItemsSkipped') + ': ' + skippedTitles.join(', '));
-            if (themeChangedTo) parts.push('🎨 ' + t('aiThemeChanged') + ': ' + themeChangedTo);
+            if (deletedTitles.length > 0) parts.push('🗑️ ' + t('aiItemsDeleted') + ': ' + deletedTitles.join(listSep()));
+            if (addedTitles.length > 0) parts.push('✅ ' + t('aiItemsAdded') + ': ' + addedTitles.join(listSep()));
+            if (skippedTitles.length > 0) parts.push('↷ ' + t('aiItemsSkipped') + ': ' + skippedTitles.join(listSep()));
+            if (themeChangedTo) parts.push('🎨 ' + t('aiThemeChanged') + ': ' + themeLabel(themeChangedTo));
             return parts.join('\n');
         }
 
@@ -2978,7 +2980,7 @@ Rules:
                 if (!anySucceeded && lastError) {
                     box.innerHTML = `
                         <div class="search-result-status">
-                            ${state.settings.lang === 'ar' ? 'تعذر البحث الآن - يمكنك الإضافة يدويًا' : "Search unavailable right now - you can still add it manually"}
+                            ${state.settings.lang === 'ar' ? 'تعذّر البحث الآن - يمكنك الإضافة يدويًا' : "Search unavailable right now - you can still add it manually"}
                             <div style="color:var(--danger); font-size:0.7rem; margin-top:4px; word-break:break-word;">${(lastError && lastError.message) || lastError}</div>
                         </div>`;
                 } else {
@@ -3628,7 +3630,7 @@ Rules:
             ACHIEVEMENTS_LIST.forEach(ach => {
                 if(!state.unlockedAchievements.includes(ach.id) && ach.condition(s)) {
                     state.unlockedAchievements.push(ach.id);
-                    showToast(ach.title[state.settings.lang]);
+                    showToast(ach.title[state.settings.lang], true);
                     saveState();
                 }
             });
@@ -4056,7 +4058,7 @@ Rules:
             if (!results.length && !pending) html = `<div class="search-result-status">${ar ? 'لا توجد نتائج - يمكنك الإضافة يدويًا' : 'No results - you can still add it manually'}</div>`;
             const fails = Object.keys(failed);
             if (pending && results.length) html += `<div class="search-foot">${ar ? 'جارٍ تحميل المزيد...' : 'Loading more...'}</div>`;
-            if (!pending && fails.length) html += `<div class="search-foot">⚠ ${ar ? 'تعذّر الوصول إلى' : 'Unavailable'}: ${fails.map(c => t(c)).join('، ')}</div>`;
+            if (!pending && fails.length) html += `<div class="search-foot">⚠ ${ar ? 'تعذّر الوصول إلى' : 'Unavailable'}: ${fails.map(c => t(c)).join(listSep())}</div>`;
             box.innerHTML = html;
         };
         paint();
@@ -4163,6 +4165,827 @@ Rules:
             return _nav(v);
         };
     })();
+    </script>
+    <script>
+/* ===== Chronicle v4 add-ons =====
+   Loaded after the v3 add-ons. Overrides functions by name (same pattern as v3), so the
+   original code stays intact and every existing feature keeps working. */
+(function () {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+    const lsDel = k => { try { localStorage.removeItem(k); } catch (e) { } };
+    const isAr = () => { try { return state.settings.lang === 'ar'; } catch (e) { return false; } };
+    const L = (en, ar) => (isAr() ? ar : en);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+    const mq = window.matchMedia('(max-width: 768px)');
+
+    /* ---------- Language / theme helpers ---------- */
+    window.listSep = () => (isAr() ? '، ' : ', ');
+    const THEME_EN = { chronicle: 'Chronicle (Default)', dark: 'Dark', light: 'Light', cyberpunk: 'Cyberpunk', ocean: 'Ocean', forest: 'Forest', 'purple-galaxy': 'Purple Galaxy', amoled: 'AMOLED Black', sunset: 'Sunset', mint: 'Mint', rose: 'Rose', slate: 'Slate', aurora: 'Aurora ✨', royal: 'Royal Gold', crimson: 'Crimson', sakura: 'Sakura 🌸', coffee: 'Coffee ☕', matrix: 'Matrix', burgundy: 'Burgundy 🍷' };
+    const THEME_AR = { chronicle: 'سجلّاتي (الافتراضي)', dark: 'داكن', light: 'فاتح', cyberpunk: 'سايبربانك', ocean: 'المحيط', forest: 'الغابة', 'purple-galaxy': 'المجرّة البنفسجية', amoled: 'أسود أموليد', sunset: 'الغروب', mint: 'النعناع', rose: 'وردي', slate: 'رمادي أردوازي', aurora: 'الشفق القطبي ✨', royal: 'ذهبي ملكي', crimson: 'قرمزي', sakura: 'ساكورا 🌸', coffee: 'قهوة ☕', matrix: 'ماتريكس', burgundy: 'عنّابي' };
+    window.themeLabel = id => ((isAr() ? THEME_AR : THEME_EN)[id] || id);
+
+    // Wraps runs of Latin text/numbers in <bdi> so mixed Arabic/English lines keep a sane order.
+    function bidiHtml(text) {
+        text = text == null ? '' : String(text);
+        if (!isAr()) return esc(text);
+        const re = /([A-Za-z0-9][A-Za-z0-9 .,:;'’&+\-!?\/()#%@_=]*[A-Za-z0-9)!?.]|[A-Za-z0-9])/g;
+        return text.split(re).map((p, i) => (i % 2 ? '<bdi dir="ltr">' + esc(p) + '</bdi>' : esc(p))).join('');
+    }
+
+    /* ---------- Settings: remember theme/lang early, validate theme, update theme-color ---------- */
+    const _applySettings = window.applySettings;
+    window.applySettings = function () {
+        try { if (typeof VALID_THEMES !== 'undefined' && !VALID_THEMES.includes(state.settings.theme)) state.settings.theme = 'chronicle'; } catch (e) { }
+        const r = _applySettings.apply(this, arguments);
+        try {
+            lsSet('chronicle_theme', state.settings.theme);
+            lsSet('chronicle_lang', state.settings.lang);
+            const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+            const m = document.querySelector('meta[name="theme-color"]');
+            if (m && bg) m.setAttribute('content', bg);
+            if (closeBtn) closeBtn.setAttribute('aria-label', L('Close menu', 'إغلاق القائمة'));
+            if (typeof renderSidebarAccountWidget === 'function') renderSidebarAccountWidget();
+        } catch (e) { }
+        return r;
+    };
+
+    const _renderSettings = window.renderSettings;
+    window.renderSettings = function () {
+        const r = _renderSettings.apply(this, arguments);
+        try {
+            if (isAr()) document.querySelectorAll('#themeSelect option').forEach(o => { if (THEME_AR[o.value]) o.textContent = THEME_AR[o.value]; });
+        } catch (e) { }
+        return r;
+    };
+
+    // Toast: only show the trophy + "Achievement unlocked" header for real achievements.
+    window.showToast = function (msg, isAchievement) {
+        const toast = $('toast'); if (!toast) return;
+        $('toastMsg').textContent = msg;
+        const icon = toast.querySelector('.ach-icon'), title = toast.querySelector('[data-i18n="achievementUnlocked"]');
+        if (title) title.style.display = isAchievement ? '' : 'none';
+        if (icon) icon.textContent = isAchievement ? '🏆' : '✓';
+        toast.classList.add('show');
+        clearTimeout(window.__toastT);
+        window.__toastT = setTimeout(() => toast.classList.remove('show'), 4000);
+    };
+
+    /* =====================================================================
+       SIDEBAR  (backdrop, close button, swipe, Escape, safe on phones)
+       ===================================================================== */
+    let backdrop = null, closeBtn = null;
+    const sidebarEl = () => $('sidebar');
+    function syncSidebarA11y() {
+        const sb = sidebarEl(); if (!sb) return;
+        const open = sb.classList.contains('open');
+        if (mq.matches) { sb.inert = !open; sb.setAttribute('aria-hidden', String(!open)); }
+        else { sb.inert = false; sb.removeAttribute('aria-hidden'); }
+        const burger = document.querySelector('.mobile-nav-btn');
+        if (burger) burger.setAttribute('aria-expanded', String(open));
+    }
+    window.openSidebar = function () {
+        const sb = sidebarEl(); if (!sb || !mq.matches) return;
+        sb.classList.add('open'); syncSidebarA11y();
+        if (backdrop) backdrop.classList.add('show');
+        document.body.classList.add('sidebar-open');
+        setTimeout(() => { try { closeBtn && closeBtn.focus({ preventScroll: true }); } catch (e) { } }, 60);
+    };
+    window.closeSidebar = function () {
+        const sb = sidebarEl(); if (!sb) return;
+        const was = sb.classList.contains('open');
+        sb.classList.remove('open'); sb.style.transform = '';
+        if (backdrop) { backdrop.classList.remove('show'); backdrop.style.opacity = ''; }
+        document.body.classList.remove('sidebar-open');
+        syncSidebarA11y();
+        return was;
+    };
+    window.toggleSidebar = function () {
+        const sb = sidebarEl(); if (!sb) return;
+        sb.classList.contains('open') ? window.closeSidebar() : window.openSidebar();
+    };
+    // Tapping the section you are already in just closes the menu (keeps the AI chat exactly as it is).
+    window.navFromMenu = function (id) {
+        if (id === currentView) { window.closeSidebar(); return; }
+        navigate(id); window.closeSidebar();
+    };
+
+    function initSidebar() {
+        const sb = sidebarEl(); if (!sb) return;
+        backdrop = document.createElement('div');
+        backdrop.className = 'sidebar-backdrop'; backdrop.id = 'sidebarBackdrop'; backdrop.setAttribute('aria-hidden', 'true');
+        sb.parentNode.insertBefore(backdrop, sb);
+        backdrop.addEventListener('click', window.closeSidebar);
+
+        const brand = sb.querySelector('.brand');
+        closeBtn = document.createElement('button');
+        closeBtn.type = 'button'; closeBtn.className = 'sidebar-close';
+        closeBtn.setAttribute('aria-label', L('Close menu', 'إغلاق القائمة'));
+        closeBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+        closeBtn.addEventListener('click', window.closeSidebar);
+        if (brand) brand.appendChild(closeBtn);
+
+        const burger = document.querySelector('.mobile-nav-btn');
+        if (burger) { burger.setAttribute('aria-label', L('Open menu', 'فتح القائمة')); burger.setAttribute('aria-controls', 'sidebar'); }
+
+        // Swipe the open menu toward its edge to close it (direction-aware for RTL).
+        let sx = 0, sy = 0, dx = 0, tracking = false, decided = false;
+        sb.addEventListener('touchstart', e => {
+            if (!mq.matches || !sb.classList.contains('open')) return;
+            const p = e.touches[0]; sx = p.clientX; sy = p.clientY; dx = 0; tracking = true; decided = false;
+        }, { passive: true });
+        sb.addEventListener('touchmove', e => {
+            if (!tracking) return;
+            const p = e.touches[0], mx = p.clientX - sx, my = p.clientY - sy;
+            if (!decided) {
+                if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+                decided = true;
+                if (Math.abs(my) > Math.abs(mx)) { tracking = false; return; }
+                sb.classList.add('dragging');
+            }
+            const rtl = document.documentElement.dir === 'rtl';
+            dx = (rtl ? mx > 0 : mx < 0) ? mx : 0;
+            sb.style.transform = 'translateX(' + dx + 'px)';
+            if (backdrop) backdrop.style.opacity = String(Math.max(0, 1 - Math.abs(dx) / sb.offsetWidth));
+        }, { passive: true });
+        const endDrag = () => {
+            if (!sb.classList.contains('dragging')) { tracking = false; return; }
+            tracking = false; sb.classList.remove('dragging');
+            const w = sb.offsetWidth, far = Math.abs(dx) > Math.min(80, w * 0.3);
+            sb.style.transform = ''; if (backdrop) backdrop.style.opacity = '';
+            dx = 0; if (far) window.closeSidebar();
+        };
+        sb.addEventListener('touchend', endDrag, { passive: true });
+        sb.addEventListener('touchcancel', endDrag, { passive: true });
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape' && sb.classList.contains('open')) {
+                window.closeSidebar();
+                const b = document.querySelector('.mobile-nav-btn'); if (b) try { b.focus({ preventScroll: true }); } catch (_) { }
+            }
+        });
+        const onMq = () => { if (!mq.matches) window.closeSidebar(); syncSidebarA11y(); };
+        mq.addEventListener ? mq.addEventListener('change', onMq) : mq.addListener(onMq);
+        syncSidebarA11y();
+    }
+
+    // navigate(): always close the menu cleanly, then refresh AI indicators.
+    const _navigate = window.navigate;
+    window.navigate = function (view) {
+        window.closeSidebar();
+        const r = _navigate.apply(this, arguments);
+        if (view === 'ai') aiUnread = false;
+        requestAnimationFrame(() => requestAnimationFrame(aiUpdateIndicators));
+        setTimeout(aiUpdateIndicators, 450);
+        return r;
+    };
+    const _renderSidebar = window.renderSidebar;
+    window.renderSidebar = function () { const r = _renderSidebar.apply(this, arguments); aiUpdateIndicators(); return r; };
+
+    /* =====================================================================
+       AI ASSISTANT  (live status, streaming, retry/cancel, persistence)
+       ===================================================================== */
+    const AI_CHAT_KEY = 'chronicle_ai_chat_v1', AI_PENDING_KEY = 'chronicle_ai_pending_v1';
+    const AI_KEEP = 60, AI_RESUME_MAX = 15 * 60 * 1000;
+    const FIRST_BYTE_LIMIT = 90000, STALL_LIMIT = 30000, RESUME_GRACE = 12000;
+    let aiTask = null, aiLoadedFor = null, aiUnread = false, aiDraft = '', aiTicker = null, aiRaf = 0, aiStick = true, wakeLock = null, miniTimer = null;
+
+    class AIError extends Error { constructor(kind, msg, status) { super(msg || kind); this.kind = kind; this.status = status; } }
+
+    function aiOwner() { try { return (currentAccount && currentAccount.email) || 'guest'; } catch (e) { return 'guest'; } }
+    const aiKey = base => base + ':' + aiOwner();
+    function aiSave() {
+        const keep = aiChatLog.slice(-AI_KEEP).map(m => ({ role: m.role, text: m.text, error: m.error || undefined, cancelled: m.cancelled || undefined, keyIssue: m.keyIssue || undefined, detail: m.detail || undefined }));
+        lsSet(aiKey(AI_CHAT_KEY), JSON.stringify(keep));
+    }
+    function aiLoad() {
+        const owner = aiOwner();
+        if (aiLoadedFor === owner) return;
+        aiLoadedFor = owner;
+        if (aiTask) return;
+        try {
+            const raw = lsGet(aiKey(AI_CHAT_KEY)); const arr = raw ? JSON.parse(raw) : [];
+            aiChatLog = Array.isArray(arr) ? arr.filter(m => m && typeof m.text === 'string' && (m.role === 'user' || m.role === 'bot')) : [];
+        } catch (e) { aiChatLog = []; }
+    }
+    const aiPendingSet = p => lsSet(aiKey(AI_PENDING_KEY), JSON.stringify(p));
+    const aiPendingClear = () => lsDel(aiKey(AI_PENDING_KEY));
+    function aiPendingGet() { try { return JSON.parse(lsGet(aiKey(AI_PENDING_KEY)) || 'null'); } catch (e) { return null; } }
+
+    /* ----- status text (only describes what is genuinely happening) ----- */
+    const canCancel = task => ['understand', 'resuming', 'reconnecting', 'writing'].includes(task.stage);
+    function stageText(task) {
+        const n = task.total || 0, d = Math.min(task.done, n);
+        switch (task.stage) {
+            case 'understand': return L('Understanding your request…', 'جارٍ فهم طلبك…');
+            case 'writing': return L('Writing the response…', 'جارٍ كتابة الرد…');
+            case 'processing': return L('Processing results…', 'جارٍ معالجة النتائج…');
+            case 'searching': return L(`Searching for details & covers (${d}/${n})…`, `جارٍ البحث عن التفاصيل والأغلفة (${d}/${n})…`);
+            case 'applying': return L('Applying changes to your library…', 'جارٍ تطبيق التغييرات على مكتبتك…');
+            case 'preparing': return L('Preparing your response…', 'جارٍ تجهيز الرد…');
+            case 'resuming': return L('Resuming your request…', 'جارٍ استئناف طلبك…');
+            case 'reconnecting': return L('Connection interrupted — retrying…', 'انقطع الاتصال — جارٍ إعادة المحاولة…');
+        }
+        return '';
+    }
+    function subText(task) {
+        if (!['understand', 'resuming', 'reconnecting'].includes(task.stage)) return '';
+        const el = (Date.now() - task.startedAt) / 1000;
+        if (el > 25) return L('Taking longer than usual. You can open other sections — if the app is paused, the request resumes when you return.', 'يستغرق وقتًا أطول من المعتاد. يمكنك فتح أقسام أخرى — وإن أُوقف التطبيق مؤقتًا فسيُستأنف الطلب عند عودتك.');
+        if (el > 8) return L('Still working — larger requests can take a little while.', 'ما زال العمل جاريًا — الطلبات الكبيرة قد تستغرق بعض الوقت.');
+        const n = Math.min((state.data || []).length, 500);
+        return n ? L(`Your library summary (${n} items) was sent with this request.`, `أُرسل ملخّص مكتبتك (${n} عنصر) مع هذا الطلب.`) : '';
+    }
+    function fmtElapsed() {
+        if (!aiTask) return '';
+        const s = Math.floor((Date.now() - aiTask.startedAt) / 1000);
+        return s < 60 ? s + L('s', ' ث') : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    }
+
+    /* ----- rendering ----- */
+    function bubbleHtml(m, i, animate) {
+        const user = m.role === 'user', last = i === aiChatLog.length - 1;
+        let extra = '';
+        if (!user && (m.error || m.cancelled) && last && !aiTask) {
+            const b = [`<button type="button" class="ai-retry" onclick="aiRetry()">⟳ ${L('Retry', 'إعادة المحاولة')}</button>`];
+            if (m.keyIssue) {
+                b.push(`<button type="button" class="ai-retry secondary" onclick="navigate('settings')">${L('Open Settings', 'فتح الإعدادات')}</button>`);
+                b.push(`<a class="ai-retry secondary" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">${L('Get API Key', 'احصل على المفتاح')} ↗</a>`);
+            }
+            extra = '<div class="ai-actions">' + b.join('') + '</div>';
+        }
+        const detail = m.detail ? `<span class="ai-err-detail">${esc(m.detail)}</span>` : '';
+        return `<div class="ai-bubble ${user ? 'ai-bubble-user' : 'ai-bubble-bot'}${m.error ? ' ai-bubble-error' : ''}${animate ? ' enter' : ''}" dir="auto">${bidiHtml(m.text)}${detail}${extra}</div>`;
+    }
+    function liveHtml(fresh) {
+        return `<div class="ai-bubble ai-bubble-bot ai-live${fresh ? ' enter' : ''}" id="aiLive">` +
+            `<div class="ai-activity"><span class="ai-orb"></span><span class="ai-stage" id="aiStage" role="status"></span>` +
+            `<span class="ai-typing" aria-hidden="true"><i></i><i></i><i></i></span><span class="ai-elapsed" id="aiElapsed"></span></div>` +
+            `<div class="ai-partial" id="aiPartial" dir="auto"></div><div class="ai-bar" id="aiBar"></div><div class="ai-sub" id="aiSub"></div>` +
+            `<button type="button" class="ai-stop" id="aiStop" onclick="aiCancel()">${L('Stop', 'إيقاف')}</button></div>`;
+    }
+    window.renderAIMessages = function (opts) {
+        const wrap = $('aiMessages'); if (!wrap) return;
+        aiLoad();
+        const animate = !(opts && opts.noAnim);
+        let html = '';
+        if (!aiChatLog.length && !aiTask) html = `<div class="ai-bubble ai-bubble-bot" dir="auto">${bidiHtml(t('aiWelcome'))}</div>`;
+        else html = aiChatLog.map((m, i) => bubbleHtml(m, i, animate && !m._shown)).join('');
+        if (aiTask) html += liveHtml(animate && !aiTask._shown);
+        if (aiTask) aiTask._shown = true;
+        wrap.innerHTML = html;
+        aiChatLog.forEach(m => { m._shown = true; });
+        aiUpdateLive(true);
+        if (aiStick) wrap.scrollTop = wrap.scrollHeight;
+    };
+    function aiUpdateLive(force) {
+        const task = aiTask, live = $('aiLive'); if (!task || !live) return;
+        const stage = $('aiStage'), txt = stageText(task);
+        if (stage) {
+            if (stage.textContent !== txt) stage.textContent = txt;
+            if (stage.dataset.s !== task.stage) { stage.dataset.s = task.stage; stage.style.animation = 'none'; void stage.offsetWidth; stage.style.animation = ''; }
+        }
+        const p = $('aiPartial');
+        if (p) {
+            if (p.dataset.n !== String(task.partial.length)) { p.dataset.n = String(task.partial.length); p.innerHTML = bidiHtml(task.partial); }
+            p.classList.toggle('ai-caret', task.stage === 'writing' && !!task.partial);
+        }
+        const bar = $('aiBar');
+        if (bar) {
+            const det = task.stage === 'searching' && task.total > 0;
+            bar.classList.toggle('determinate', det);
+            if (det) bar.style.setProperty('--p', String(Math.min(1, task.done / task.total)));
+            bar.style.display = task.stage === 'writing' ? 'none' : '';
+        }
+        const sub = $('aiSub'); if (sub) sub.textContent = subText(task);
+        const el = $('aiElapsed'); if (el) el.textContent = fmtElapsed();
+        const stop = $('aiStop'); if (stop) stop.style.display = canCancel(task) ? '' : 'none';
+        const wrap = $('aiMessages'); if (wrap && aiStick) wrap.scrollTop = wrap.scrollHeight;
+    }
+    function aiScheduleLive() { if (aiRaf) return; aiRaf = requestAnimationFrame(() => { aiRaf = 0; aiUpdateLive(); }); }
+    function aiSyncSendBtn() {
+        const b = $('aiSendBtn'); if (!b) return;
+        b.classList.toggle('is-stop', !!aiTask);
+        b.textContent = aiTask ? L('Stop', 'إيقاف') : t('aiSend');
+        b.disabled = !!(aiTask && !canCancel(aiTask));
+    }
+
+    window.renderAI = function (container) {
+        aiLoad(); aiUnread = false;
+        container.innerHTML = `
+            <div class="card ai-chat-card ai-chat-card-v4" style="max-width:700px; margin:0 auto; display:flex; flex-direction:column;">
+                <div class="flex justify-between items-center" style="margin-bottom:0.75rem;">
+                    <h3 style="font-family:var(--font-display);">${t('aiTitle')}</h3>
+                    <button class="btn btn-surface" style="padding:0.35rem 0.7rem; font-size:0.8rem;" onclick="clearAIChat()">${t('aiClear')}</button>
+                </div>
+                <div id="aiMessages" class="ai-messages" role="log"></div>
+                <div class="flex gap-2" style="margin-top:0.75rem;">
+                    <textarea id="aiInput" class="input" style="margin-bottom:0; resize:none;" rows="1" dir="auto" enterkeyhint="send" autocomplete="off"
+                        placeholder="${esc(t('aiPlaceholder'))}" onkeydown="handleAIKeydown(event)" oninput="aiOnInput(this)" onfocus="aiOnFocus(this)" onblur="aiOnBlur()"></textarea>
+                    <button class="btn btn-primary" id="aiSendBtn" style="align-self:flex-end;" onclick="aiSendOrStop()">${t('aiSend')}</button>
+                </div>
+            </div>`;
+        const inp = $('aiInput'); inp.value = aiDraft; aiAutosize(inp);
+        const wrap = $('aiMessages');
+        wrap.addEventListener('scroll', () => { aiStick = wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight < 80; }, { passive: true });
+        aiStick = true;
+        window.renderAIMessages({ noAnim: true });
+        aiSyncSendBtn(); aiUpdateIndicators();
+    };
+    function aiAutosize(el) { if (!el) return; el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 120) + 'px'; }
+    window.aiOnInput = el => { aiDraft = el.value; aiAutosize(el); };
+    window.aiOnFocus = el => { setTimeout(() => { try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) { } }, 300); };
+    window.aiOnBlur = () => setTimeout(() => {
+        const a = document.activeElement;
+        if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+        window.scrollTo(0, 0);
+    }, 120);
+    window.handleAIKeydown = function (e) {
+        if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+        if (matchMedia('(pointer: coarse)').matches) return;     // phones: Return = new line, use the Send button
+        e.preventDefault();
+        if (!aiTask) window.sendAIMessage();
+    };
+    window.aiSendOrStop = () => { if (aiTask) window.aiCancel(); else window.sendAIMessage(); };
+
+    /* ----- sending / retrying / cancelling ----- */
+    window.sendAIMessage = function () {
+        if (aiTask) return;                                       // never start a second request
+        const input = $('aiInput'); const text = ((input ? input.value : aiDraft) || '').trim();
+        if (!text) return;
+        aiLoad();
+        aiChatLog.push({ role: 'user', text });
+        if (input) { input.value = ''; aiAutosize(input); }
+        aiDraft = '';
+        if (!getGeminiKey()) {
+            aiChatLog.push({ role: 'bot', text: t('aiKeyMissing'), error: true, keyIssue: true });
+            aiSave(); aiStick = true; window.renderAIMessages(); return;
+        }
+        runAITask(text, {});
+    };
+    window.aiRetry = function () {
+        if (aiTask) return;
+        aiLoad();
+        while (aiChatLog.length && (aiChatLog[aiChatLog.length - 1].error || aiChatLog[aiChatLog.length - 1].cancelled)) aiChatLog.pop();
+        const last = aiChatLog[aiChatLog.length - 1];
+        if (!last || last.role !== 'user') { aiSave(); window.renderAIMessages(); return; }
+        if (!getGeminiKey()) {
+            aiChatLog.push({ role: 'bot', text: t('aiKeyMissing'), error: true, keyIssue: true });
+            aiSave(); window.renderAIMessages(); return;
+        }
+        runAITask(last.text, {});
+    };
+    window.aiCancel = function () {
+        const task = aiTask; if (!task || !canCancel(task)) return;
+        task.cancelled = true;
+        try { task.ctrl.abort(); } catch (e) { }
+        aiChatLog.push({ role: 'bot', text: L('Request cancelled.', 'تم إلغاء الطلب.'), cancelled: true });
+        aiPendingClear(); aiSave(); endTask(task, 'cancel');
+    };
+    window.clearAIChat = function () {
+        if (aiTask) { if (!canCancel(aiTask)) return; task_abort(); }
+        aiChatLog = []; aiDraft = '';
+        aiSave(); aiPendingClear(); aiStick = true;
+        window.renderAIMessages(); aiUpdateIndicators();
+    };
+    function task_abort() { const t0 = aiTask; if (!t0) return; t0.cancelled = true; try { t0.ctrl.abort(); } catch (e) { } aiPendingClear(); endTask(t0, 'silent'); }
+
+    function endTask(task, how) {
+        if (aiTask !== task) return;
+        aiTask = null; aiBusy = false; stopTicker(); releaseWakeLock();
+        if (how === 'ok' || how === 'error') {
+            const watching = currentView === 'ai' && !document.hidden;
+            if (!watching) {
+                aiUnread = true;
+                if (!document.hidden) miniToast(how === 'ok' ? L('AI response is ready — tap to view', 'ردّ المساعد جاهز — اضغط للعرض') : L('The AI request failed — tap to see why', 'تعذّر تنفيذ طلب المساعد — اضغط لمعرفة السبب'));
+            }
+        }
+        aiSyncSendBtn(); window.renderAIMessages(); aiUpdateIndicators();
+    }
+
+    function shouldAutoRetry(err, task) {
+        if (task.cancelled || task.attempts >= 2 || !(err instanceof AIError)) return false;
+        if (navigator.onLine === false) return false;
+        if (err.kind === 'stall') return task.attempts < 1 || task.hidden;
+        if (err.kind === 'network') return task.hidden || task.attempts < 1;
+        if (err.kind === 'server') return task.attempts < 1;
+        return false;
+    }
+    function describeError(err) {
+        const k = err && err.kind, detail = err && err.status ? 'HTTP ' + err.status : '';
+        switch (k) {
+            case 'key': return { text: L('Your Gemini API key was rejected. Check it in Settings, or create a new one.', 'تم رفض مفتاح Gemini. تحقّق منه في الإعدادات أو أنشئ مفتاحًا جديدًا.'), keyIssue: true, detail };
+            case 'quota': return { text: L('Gemini’s free usage limit was reached for now. Wait a minute and try again.', 'تم بلوغ حدّ الاستخدام المجاني لدى Gemini مؤقتًا. انتظر دقيقة ثم أعد المحاولة.'), detail };
+            case 'server': return { text: L('Gemini is busy right now. Please try again in a moment.', 'خدمة Gemini مشغولة حاليًا. أعد المحاولة بعد قليل.'), detail };
+            case 'network': return { text: L('Couldn’t reach Gemini. Check your internet connection and try again.', 'تعذّر الوصول إلى Gemini. تحقّق من اتصالك بالإنترنت وأعد المحاولة.'), detail };
+            case 'stall': case 'timeout': return { text: L('The response stopped arriving. Tap Retry to send it again.', 'توقّف وصول الرد. اضغط «إعادة المحاولة» لإرساله مرة أخرى.') };
+            case 'blocked': return { text: L('Gemini couldn’t answer that request. Try rephrasing it.', 'لم يتمكّن Gemini من الرد على هذا الطلب. جرّب صياغته بشكل مختلف.') };
+            case 'parse': return { text: L('I couldn’t understand Gemini’s reply. Tap Retry.', 'تعذّر فهم ردّ Gemini. اضغط «إعادة المحاولة».') };
+            case 'model': return { text: L('The Gemini model isn’t available for this key right now. Try again later.', 'نموذج Gemini غير متاح لهذا المفتاح حاليًا. حاول لاحقًا.'), detail };
+        }
+        return { text: t('aiError'), detail: String((err && err.message) || '').slice(0, 120) };
+    }
+
+    async function runAITask(text, opts) {
+        const task = {
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), text, startedAt: Date.now(),
+            stage: opts && opts.resume ? 'resuming' : 'understand', partial: '', raw: '', ctrl: new AbortController(),
+            attempts: 0, lastActivity: Date.now(), gotFirst: false, hidden: document.hidden, cancelled: false, abortReason: '', done: 0, total: 0
+        };
+        aiTask = task; aiBusy = true; aiStick = true;
+        aiPendingSet({ id: task.id, text, ts: task.startedAt });
+        aiSave(); aiSyncSendBtn(); window.renderAIMessages(); startTicker(); acquireWakeLock(); aiUpdateIndicators();
+        try {
+            let result;
+            for (; ;) {
+                try { result = await callGeminiAI(text, task); break; }
+                catch (err) {
+                    if (aiTask !== task || task.cancelled) return;
+                    if (!shouldAutoRetry(err, task)) throw err;
+                    task.attempts++; task.stage = 'reconnecting'; task.partial = ''; task.raw = ''; task.gotFirst = false; task.abortReason = '';
+                    task.ctrl = new AbortController(); task.lastActivity = Date.now(); aiUpdateLive();
+                    await sleep(1500);
+                    if (aiTask !== task || task.cancelled) return;
+                }
+            }
+            if (aiTask !== task) return;
+            task.stage = 'processing'; aiUpdateLive();
+            const actions = Array.isArray(result.actions) ? result.actions : [];
+            const addCount = actions.filter(a => a && a.type === 'add_item' && a.title).length;
+            let summary = '';
+            if (actions.length) {
+                task.stage = addCount ? 'searching' : 'applying'; task.total = addCount; task.done = 0; aiUpdateLive();
+                summary = await applyAIActions(actions);
+            }
+            if (aiTask !== task) return;
+            task.stage = 'preparing'; aiUpdateLive();
+            let reply = result.reply || '';
+            if (summary) reply = (reply ? reply + '\n\n' : '') + summary;
+            aiChatLog.push({ role: 'bot', text: reply || t('aiError') });
+            aiPendingClear(); aiSave();
+            endTask(task, 'ok');
+        } catch (err) {
+            if (aiTask !== task) return;
+            console.warn('AI request failed:', err && err.kind, err && err.status);
+            const info = describeError(err);
+            aiChatLog.push({ role: 'bot', text: info.text, detail: info.detail, error: true, keyIssue: info.keyIssue });
+            aiPendingClear(); aiSave();
+            endTask(task, 'error');
+        }
+    }
+    window.__aiProgressInit = n => { if (aiTask) { aiTask.total = n; aiTask.done = 0; aiScheduleLive(); } };
+    window.__aiProgress = () => { if (aiTask) { aiTask.done++; aiScheduleLive(); } };
+
+    /* ----- Gemini streaming ----- */
+    window.aiBuildHistory = function (userText) {
+        const log = aiChatLog.filter(m => !m.error && !m.cancelled).slice(-20);
+        const out = [];
+        log.forEach((m, idx) => {
+            const role = m.role === 'user' ? 'user' : 'model';
+            const isLastUser = idx === log.length - 1 && m.role === 'user';
+            const text = isLastUser ? `CURRENT_LIBRARY = ${buildLibraryContextForAI()}\n\nUser message: ${m.text}` : m.text;
+            if (out.length && out[out.length - 1].role === role) out[out.length - 1].parts[0].text += '\n\n' + text;
+            else out.push({ role, parts: [{ text }] });
+        });
+        while (out.length && out[0].role !== 'user') out.shift();
+        return out.length ? out : [{ role: 'user', parts: [{ text: `CURRENT_LIBRARY = ${buildLibraryContextForAI()}\n\nUser message: ${userText}` }] }];
+    };
+    function wrapFetchError(e, task) {
+        if (e instanceof AIError) return e;
+        if (e && e.name === 'AbortError') return task.cancelled ? e : new AIError(task.abortReason === 'stall' ? 'stall' : 'timeout', 'aborted');
+        return new AIError('network', (e && e.message) || 'network');
+    }
+    async function httpError(res) {
+        let msg = ''; try { const j = await res.json(); msg = (j && j.error && j.error.message) || ''; } catch (e) { }
+        const s = res.status;
+        if (s === 401 || s === 403 || (s === 400 && /api key|API_KEY/i.test(msg))) return new AIError('key', msg, s);
+        if (s === 429) return new AIError('quota', msg, s);
+        if (s >= 500) return new AIError('server', msg, s);
+        if (s === 404) return new AIError('model', msg, s);
+        return new AIError('http', msg, s);
+    }
+    window.extractPartialReply = function (raw) {
+        const m = /"reply"\s*:\s*"/.exec(raw); if (!m) return '';
+        let i = m.index + m[0].length, out = '';
+        const map = { n: '\n', t: '\t', r: '', b: '', f: '', '"': '"', '\\': '\\', '/': '/' };
+        while (i < raw.length) {
+            const c = raw[i];
+            if (c === '"') return out;
+            if (c === '\\') {
+                const n = raw[i + 1]; if (n === undefined) break;
+                if (n === 'u') { const hex = raw.slice(i + 2, i + 6); if (!/^[0-9a-fA-F]{4}$/.test(hex)) break; out += String.fromCharCode(parseInt(hex, 16)); i += 6; continue; }
+                out += Object.prototype.hasOwnProperty.call(map, n) ? map[n] : n; i += 2; continue;
+            }
+            out += c; i++;
+        }
+        return out;
+    };
+    function salvageActions(raw) {
+        const m = /"actions"\s*:\s*\[/.exec(raw); if (!m) return [];
+        const out = []; let depth = 0, start = -1, inStr = false, esc_ = false;
+        for (let i = m.index + m[0].length; i < raw.length; i++) {
+            const c = raw[i];
+            if (inStr) { if (esc_) esc_ = false; else if (c === '\\') esc_ = true; else if (c === '"') inStr = false; continue; }
+            if (c === '"') { inStr = true; continue; }
+            if (c === '{') { if (depth === 0) start = i; depth++; }
+            else if (c === '}') { depth--; if (depth === 0 && start >= 0) { try { const o = JSON.parse(raw.slice(start, i + 1)); if (o && o.type) out.push(o); } catch (e) { } start = -1; } }
+            else if (c === ']' && depth === 0) break;
+        }
+        return out;
+    }
+    function parseFinal(raw, reason) {
+        let parsed;
+        try { parsed = JSON.parse(raw); } catch (e) {
+            const m = raw.match(/\{[\s\S]*\}/);
+            if (m) { try { parsed = JSON.parse(m[0]); } catch (_) { } }
+        }
+        if (parsed && typeof parsed === 'object') return parsed;
+        const reply = window.extractPartialReply(raw), actions = salvageActions(raw);
+        if (reply || actions.length) {
+            const cut = reason === 'MAX_TOKENS' ? L('\n\n(The response was cut off.)', '\n\n(انقطع الرد قبل اكتماله.)') : '';
+            return { reply: reply + cut, actions };
+        }
+        throw new AIError('parse', 'unparseable');
+    }
+    function handleSSE(block, task, fin) {
+        const data = block.split(/\r?\n/).filter(l => l.startsWith('data:')).map(l => l.slice(5).replace(/^ /, '')).join('\n').trim();
+        if (!data || data === '[DONE]') return;
+        let obj; try { obj = JSON.parse(data); } catch (e) { return; }
+        if (obj.error) { const c = obj.error.code; throw new AIError(c === 429 ? 'quota' : (c >= 500 ? 'server' : 'http'), obj.error.message || '', c); }
+        if (obj.promptFeedback && obj.promptFeedback.blockReason) throw new AIError('blocked', obj.promptFeedback.blockReason);
+        const c = obj.candidates && obj.candidates[0]; if (!c) return;
+        let add = '';
+        ((c.content && c.content.parts) || []).forEach(p => { if (p && typeof p.text === 'string' && !p.thought) add += p.text; });
+        if (add) {
+            task.raw += add;
+            if (!task.gotFirst) { task.gotFirst = true; task.stage = 'writing'; }
+            task.partial = window.extractPartialReply(task.raw);
+            aiScheduleLive();
+        }
+        if (c.finishReason) fin.reason = c.finishReason;
+    }
+    window.aiStreamGemini = async function (body, task) {
+        const key = getGeminiKey(); let res = null;
+        task.lastActivity = Date.now();
+        for (const m of GEMINI_MODELS) {
+            try {
+                res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:streamGenerateContent?alt=sse`, {
+                    method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+                    body: JSON.stringify(body), signal: task.ctrl.signal
+                });
+            } catch (e) { throw wrapFetchError(e, task); }
+            if (res.ok) break;
+            if (res.status === 400) { const e = await httpError(res.clone()); if (e.kind === 'key') break; }
+            else if (res.status !== 404) break;
+        }
+        if (!res.ok) throw await httpError(res);
+        const fin = { reason: '' };
+        try {
+            if (res.body && res.body.getReader) {
+                const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+                for (; ;) {
+                    const { value, done } = await reader.read();
+                    if (done) break;
+                    task.lastActivity = Date.now();
+                    buf += dec.decode(value, { stream: true });
+                    let m;
+                    while ((m = /\r?\n\r?\n/.exec(buf))) { const block = buf.slice(0, m.index); buf = buf.slice(m.index + m[0].length); handleSSE(block, task, fin); }
+                }
+                if (buf.trim()) handleSSE(buf, task, fin);
+            } else {
+                (await res.text()).split(/\r?\n\r?\n/).forEach(b => handleSSE(b, task, fin));
+            }
+        } catch (e) { throw wrapFetchError(e, task); }
+        if (!task.raw.trim()) throw new AIError(fin.reason && fin.reason !== 'STOP' ? 'blocked' : 'parse', 'empty');
+        return parseFinal(task.raw, fin.reason);
+    };
+
+    /* ----- watchdog / wake lock / lifecycle ----- */
+    function startTicker() {
+        stopTicker();
+        aiTicker = setInterval(() => {
+            const t0 = aiTask; if (!t0) { stopTicker(); return; }
+            aiUpdateLive();
+            const limit = t0.gotFirst ? STALL_LIMIT : FIRST_BYTE_LIMIT;
+            if (['understand', 'resuming', 'reconnecting', 'writing'].includes(t0.stage) && Date.now() - t0.lastActivity > limit && !t0.ctrl.signal.aborted) {
+                t0.abortReason = 'stall'; t0.ctrl.abort();
+            }
+        }, 1000);
+    }
+    function stopTicker() { if (aiTicker) { clearInterval(aiTicker); aiTicker = null; } }
+    async function acquireWakeLock() {
+        try {
+            if ('wakeLock' in navigator && document.visibilityState === 'visible' && !wakeLock) {
+                wakeLock = await navigator.wakeLock.request('screen');
+                wakeLock.addEventListener('release', () => { wakeLock = null; });
+            }
+        } catch (e) { wakeLock = null; }
+    }
+    function releaseWakeLock() { try { if (wakeLock) wakeLock.release(); } catch (e) { } wakeLock = null; }
+
+    function aiRecover() {
+        if (aiTask) return;
+        const app = $('appContainer'); if (!app || app.classList.contains('hidden')) return;
+        aiLoad();
+        const p = aiPendingGet(); if (!p) return;
+        const last = aiChatLog[aiChatLog.length - 1];
+        if (!last || last.role !== 'user' || last.text !== p.text) { aiPendingClear(); return; }
+        if (Date.now() - p.ts > AI_RESUME_MAX || !getGeminiKey()) {
+            aiPendingClear();
+            aiChatLog.push({ role: 'bot', text: L('Your last request was interrupted before it finished.', 'انقطع طلبك الأخير قبل أن يكتمل.'), error: true });
+            aiSave(); aiUnread = true; window.renderAIMessages(); aiUpdateIndicators(); return;
+        }
+        runAITask(p.text, { resume: true });
+    }
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) { if (aiTask) aiTask.hidden = true; return; }
+        if (aiTask) {
+            const limit = aiTask.gotFirst ? STALL_LIMIT : FIRST_BYTE_LIMIT;
+            aiTask.lastActivity = Math.max(aiTask.lastActivity, Date.now() - limit + RESUME_GRACE);
+            acquireWakeLock(); aiUpdateLive();
+        } else aiRecover();
+        if (currentView === 'ai') { aiUnread = false; aiUpdateIndicators(); }
+    });
+    window.addEventListener('pageshow', e => { if (e.persisted && !aiTask) aiRecover(); });
+    (function waitForApp() {
+        let n = 0;
+        const iv = setInterval(() => {
+            const app = $('appContainer');
+            if (app && !app.classList.contains('hidden')) { clearInterval(iv); aiRecover(); }
+            else if (++n > 150) clearInterval(iv);
+        }, 800);
+    })();
+
+    /* ----- indicators when the AI is busy while you browse elsewhere ----- */
+    function aiUpdateIndicators() {
+        const fab = $('aiFab');
+        if (fab) {
+            fab.classList.toggle('ai-running', !!aiTask && currentView !== 'ai');
+            fab.classList.toggle('ai-unread', aiUnread && !aiTask && currentView !== 'ai');
+        }
+        const nav = $('nav-ai');
+        if (nav) {
+            let dot = nav.querySelector('.nav-ai-dot'); const show = !!aiTask || aiUnread;
+            if (show && !dot) { dot = document.createElement('span'); dot.className = 'nav-ai-dot'; nav.appendChild(dot); }
+            if (dot) { if (!show) dot.remove(); else dot.classList.toggle('running', !!aiTask); }
+        }
+    }
+    function miniToast(text) {
+        let el = $('aiMiniToast');
+        if (!el) {
+            el = document.createElement('div'); el.id = 'aiMiniToast'; el.setAttribute('role', 'status');
+            el.addEventListener('click', () => { el.classList.remove('show'); navigate('ai'); });
+            document.body.appendChild(el);
+        }
+        el.textContent = text; void el.offsetWidth; el.classList.add('show');
+        clearTimeout(miniTimer); miniTimer = setTimeout(() => el.classList.remove('show'), 6000);
+    }
+
+    /* =====================================================================
+       API KEY SETUP
+       ===================================================================== */
+    function keyDefs() {
+        const ar = isAr();
+        return [
+            {
+                kind: 'gemini', input: 'geminiKeyInput', storage: GEMINI_KEY_STORAGE, required: true, ph: 'AIzaSy…',
+                name: L('Gemini API key', 'مفتاح Gemini'),
+                desc: L('Lets the AI Assistant understand your requests and add items to your library for you.', 'يتيح للمساعد الذكي فهم طلباتك وإضافة العناصر إلى مكتبتك نيابةً عنك.'),
+                links: [{ href: 'https://aistudio.google.com/apikey', label: L('Get API Key', 'احصل على المفتاح') }],
+                steps: ar ? ['اضغط «احصل على المفتاح» لفتح Google AI Studio.', 'سجّل الدخول بحساب Google.', 'اضغط «Create API key» ثم انسخ المفتاح.', 'ارجع إلى هنا، ألصقه في الحقل أدناه ثم اضغط «حفظ».']
+                    : ['Tap “Get API Key” — it opens Google AI Studio.', 'Sign in with your Google account.', 'Tap “Create API key”, then copy the key.', 'Come back here, paste it below and tap Save.']
+            },
+            {
+                kind: 'tmdb', input: 'tmdbKeyInput', storage: TMDB_KEY_STORAGE, required: false, ph: '0123abcd…',
+                name: L('TMDb API key (movies & TV)', 'مفتاح TMDb (الأفلام والمسلسلات)'),
+                desc: L('Improves movie and TV search: posters, ratings and details. Chronicle already includes a shared key; your own key is more reliable.', 'يحسّن البحث عن الأفلام والمسلسلات: الملصقات والتقييمات والتفاصيل. يتضمّن التطبيق مفتاحًا مشتركًا، لكن مفتاحك الخاص أكثر موثوقية.'),
+                links: [{ href: 'https://www.themoviedb.org/settings/api', label: L('Get API Key', 'احصل على المفتاح') }],
+                steps: ar ? ['افتح الرابط وأنشئ حسابًا مجانيًا في TMDb (أو سجّل الدخول).', 'من صفحة API اطلب مفتاحًا (اختر «Developer» وللاستخدام الشخصي).', 'انسخ القيمة المسمّاة «API Key» — وليس «API Read Access Token» الطويل.', 'ألصقه هنا ثم اضغط «حفظ».']
+                    : ['Open the link and create a free TMDb account (or log in).', 'On the API page, request a key (choose “Developer”, personal use).', 'Copy the value called “API Key” — not the long “API Read Access Token”.', 'Paste it here and tap Save.']
+            },
+            {
+                kind: 'rawg', input: 'rawgKeyInput', storage: RAWG_KEY_STORAGE, required: false, ph: '0123abcd…',
+                name: L('RAWG API key (games)', 'مفتاح RAWG (الألعاب)'),
+                desc: L('Gives richer game results with ratings and platforms.', 'يعطي نتائج أغنى للألعاب مع التقييمات والمنصّات.'),
+                links: [{ href: 'https://rawg.io/apidocs', label: L('Get API Key', 'احصل على المفتاح') }],
+                steps: ar ? ['افتح الرابط وأنشئ حسابًا مجانيًا في RAWG (أو سجّل الدخول).', 'اضغط «Get API Key» واملأ النموذج القصير.', 'انسخ المفتاح الذي يظهر لك.', 'ألصقه هنا ثم اضغط «حفظ».']
+                    : ['Open the link and create a free RAWG account (or log in).', 'Tap “Get API Key” and fill in the short form.', 'Copy the key it shows you.', 'Paste it here and tap Save.']
+            },
+            {
+                kind: 'youtube', input: 'youtubeKeyInput', storage: YOUTUBE_KEY_STORAGE, required: false, ph: 'AIzaSy…',
+                name: L('YouTube API key (music)', 'مفتاح YouTube (الموسيقى)'),
+                desc: L('Makes the “Listen” button on songs more reliable.', 'يجعل زر «استماع» في الأغاني أكثر موثوقية.'),
+                links: [
+                    { href: 'https://console.cloud.google.com/apis/credentials', label: L('Get API Key', 'احصل على المفتاح') },
+                    { href: 'https://console.cloud.google.com/apis/library/youtube.googleapis.com', label: L('Enable YouTube API', 'تفعيل YouTube API') }
+                ],
+                steps: ar ? ['افتح «تفعيل YouTube API» وسجّل الدخول بحساب Google، ثم اضغط «Enable» (أنشئ مشروعًا إن طُلب منك).', 'افتح «احصل على المفتاح» (صفحة Credentials).', 'اضغط «Create credentials» ثم «API key» وانسخ المفتاح.', 'ألصقه هنا ثم اضغط «حفظ».']
+                    : ['Open “Enable YouTube API”, sign in with Google and tap Enable (create a project if asked).', 'Open “Get API Key” (the Credentials page).', 'Tap “Create credentials” → “API key” and copy it.', 'Paste it here and tap Save.']
+            }
+        ];
+    }
+    const defOf = kind => keyDefs().find(d => d.kind === kind);
+    function keyCard(d) {
+        const saved = !!(lsGet(d.storage) || '').trim();
+        const links = d.links.map((l, i) => `<a class="${i ? 'secondary' : ''}" href="${l.href}" target="_blank" rel="noopener noreferrer">${l.label} <span aria-hidden="true">↗</span></a>`).join('');
+        return `<div class="key-card" id="keycard-${d.kind}">
+            <div class="key-head"><strong>${d.name}</strong><span class="key-badge ${d.required ? 'required' : ''}">${d.required ? L('Required for AI', 'مطلوب للمساعد الذكي') : L('Optional', 'اختياري')}</span>${saved ? `<span class="key-saved">✓ ${L('Saved', 'محفوظ')}</span>` : ''}</div>
+            <p class="key-desc">${d.desc}</p>
+            <div class="key-links">${links}</div>
+            <details class="key-steps"><summary>${L('How do I get it?', 'كيف أحصل عليه؟')}</summary><ol>${d.steps.map(s => `<li>${s}</li>`).join('')}</ol></details>
+            <div class="key-input-row">
+                <input type="password" id="${d.input}" class="input key-input" dir="ltr" placeholder="${esc(d.ph)}" value="${esc(lsGet(d.storage) || '')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+                <button type="button" class="key-icon-btn" onclick="keyToggle('${d.input}')" aria-label="${L('Show or hide key', 'إظهار المفتاح أو إخفاؤه')}">👁</button>
+                <button type="button" class="key-icon-btn" onclick="keyPaste('${d.kind}')">${L('Paste', 'لصق')}</button>
+            </div>
+            <div class="key-actions">
+                <button type="button" class="btn btn-primary" onclick="keySave('${d.kind}')">${L('Save', 'حفظ')}</button>
+                <button type="button" class="btn btn-surface" onclick="keyTest('${d.kind}')">${L('Test', 'اختبار')}</button>
+                <button type="button" class="btn btn-surface" onclick="keyRemove('${d.kind}')">${L('Remove', 'إزالة')}</button>
+            </div>
+            <div class="key-status" id="keystatus-${d.kind}" role="status"></div>
+        </div>`;
+    }
+    function keyStatus(kind, cls, msg) { const el = $('keystatus-' + kind); if (el) { el.className = 'key-status ' + cls; el.textContent = msg; } }
+    function refreshCard(kind) { const old = $('keycard-' + kind), d = defOf(kind); if (old && d) old.outerHTML = keyCard(d); }
+    function keyHint(kind, v) {
+        const g = /^AIza[0-9A-Za-z_\-]{30,}$/, h = /^[a-f0-9]{32}$/i;
+        if ((kind === 'gemini' || kind === 'youtube') && !g.test(v)) return L('Saved, but this doesn’t look like a Google key (they start with “AIza”). Use Test to check it.', 'تم الحفظ، لكن المفتاح لا يبدو كمفتاح Google (يبدأ عادةً بـ «AIza»). استخدم «اختبار» للتأكد منه.');
+        if ((kind === 'tmdb' || kind === 'rawg') && !h.test(v)) return L('Saved, but this key has an unusual format. Use Test to check it.', 'تم الحفظ، لكن شكل المفتاح غير معتاد. استخدم «اختبار» للتأكد منه.');
+        return '';
+    }
+    window.keyToggle = id => { const el = $(id); if (el) el.type = el.type === 'password' ? 'text' : 'password'; };
+    window.keyPaste = async function (kind) {
+        const d = defOf(kind), el = $(d.input);
+        try { const txt = (await navigator.clipboard.readText()).trim(); if (!txt) throw 0; el.value = txt; keyStatus(kind, 'wait', L('Pasted — now tap Save.', 'تم اللصق — اضغط «حفظ» الآن.')); }
+        catch (e) { keyStatus(kind, 'bad', L('Couldn’t read the clipboard. Press and hold the field, then choose Paste.', 'تعذّرت قراءة الحافظة. اضغط مطوّلًا على الحقل ثم اختر «لصق».')); }
+    };
+    window.keySave = function (kind) {
+        const d = defOf(kind), el = $(d.input); if (!d || !el) return;
+        const v = (el.value || '').trim().replace(/^["'“”]|["'“”]$/g, '');
+        if (!v) return keyStatus(kind, 'bad', L('Paste your key first.', 'ألصق المفتاح أولًا.'));
+        if (/\s/.test(v)) return keyStatus(kind, 'bad', L('The key contains spaces — copy only the key itself.', 'المفتاح يحتوي على مسافات — انسخ المفتاح فقط.'));
+        if (/^https?:\/\//i.test(v)) return keyStatus(kind, 'bad', L('That’s a web link, not a key.', 'هذا رابط وليس مفتاحًا.'));
+        if (kind === 'tmdb' && /^eyJ/.test(v)) return keyStatus(kind, 'bad', L('That’s the long “Read Access Token”. Chronicle needs the shorter “API Key”.', 'هذا هو «Read Access Token» الطويل. يحتاج التطبيق إلى «API Key» الأقصر.'));
+        lsSet(d.storage, v);
+        const hint = keyHint(kind, v);
+        refreshCard(kind);
+        keyStatus(kind, hint ? 'wait' : 'ok', hint || L('Saved on this device.', 'تم الحفظ على هذا الجهاز.'));
+        showToast(L('Key saved', 'تم حفظ المفتاح'));
+    };
+    window.keyRemove = function (kind) {
+        const d = defOf(kind); if (!d) return;
+        lsDel(d.storage); refreshCard(kind);
+        keyStatus(kind, 'wait', L('Removed from this device.', 'تمت الإزالة من هذا الجهاز.'));
+    };
+    window.keyTest = async function (kind) {
+        const d = defOf(kind), el = $(d.input); if (!d || !el) return;
+        let key = (el.value || '').trim();
+        if (!key && kind === 'tmdb') key = getTmdbKey();
+        if (!key) return keyStatus(kind, 'bad', L('Paste your key first.', 'ألصق المفتاح أولًا.'));
+        keyStatus(kind, 'wait', L('Testing…', 'جارٍ الاختبار…'));
+        const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 10000);
+        let res = null;
+        try {
+            const o = { signal: ctrl.signal }, k = encodeURIComponent(key);
+            if (kind === 'gemini') res = await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1', { headers: { 'x-goog-api-key': key }, signal: ctrl.signal });
+            else if (kind === 'tmdb') res = await fetch('https://api.themoviedb.org/3/configuration?api_key=' + k, o);
+            else if (kind === 'rawg') res = await fetch('https://api.rawg.io/api/platforms?page_size=1&key=' + k, o);
+            else res = await fetch('https://www.googleapis.com/youtube/v3/videos?part=id&id=dQw4w9WgXcQ&key=' + k, o);
+        } catch (e) { clearTimeout(to); return keyStatus(kind, 'bad', L('Couldn’t reach the service. Check your connection and try again.', 'تعذّر الوصول إلى الخدمة. تحقّق من اتصالك وحاول مجددًا.')); }
+        clearTimeout(to);
+        if (res.ok) return keyStatus(kind, 'ok', L('✓ This key works.', '✓ المفتاح يعمل.'));
+        if (res.status === 429) return keyStatus(kind, 'ok', L('The key is valid, but its usage limit was reached for now.', 'المفتاح صالح، لكن حدّ الاستخدام بلغ سقفه مؤقتًا.'));
+        if (kind === 'youtube' && res.status === 403) return keyStatus(kind, 'bad', L('The key exists, but YouTube Data API v3 isn’t enabled for it. Use “Enable YouTube API”.', 'المفتاح موجود لكن YouTube Data API v3 غير مفعّل له. استخدم «تفعيل YouTube API».'));
+        keyStatus(kind, 'bad', L('This key was rejected. Check that you copied all of it.', 'تم رفض هذا المفتاح. تأكد أنك نسخته كاملًا.'));
+    };
+
+    window.renderExtraSettings = function () {
+        const fx = fxMode(), ar = isAr();
+        return `<div style="height:1px;background:var(--border);margin:1rem 0"></div>
+            <label>${L('API keys', 'مفاتيح الخدمات (API)')}</label>
+            <p class="key-intro">${L('Keys are free. They’re stored only on this device — never uploaded to Google Drive or shared. Only the Gemini key is needed, and only for the AI Assistant; everything else works without extra setup.', 'المفاتيح مجانية، وتُحفظ على هذا الجهاز فقط — ولا تُرفع إلى Google Drive ولا تُشارك مع أحد. مفتاح Gemini وحده مطلوب، وللمساعد الذكي فقط؛ وكل شيء آخر يعمل دون إعداد إضافي.')}</p>
+            ${keyDefs().map(keyCard).join('')}
+            <div style="height:1px;background:var(--border);margin:1rem 0"></div>
+            <label>${ar ? 'المؤثرات البصرية' : 'Visual effects'}</label>
+            <select class="input" onchange="setFx(this.value)"><option value="full" ${fx === 'full' ? 'selected' : ''}>${ar ? 'كاملة (موصى بها لهاتفك)' : 'Full (recommended)'}</option><option value="lite" ${fx === 'lite' ? 'selected' : ''}>${ar ? 'خفيفة' : 'Lite'}</option><option value="off" ${fx === 'off' ? 'selected' : ''}>${ar ? 'بدون' : 'Off'}</option></select>
+            ${isGuest() ? `<p style="color:var(--warning);font-size:.82rem">${ar ? '👤 أنت في وضع الزائر: بياناتك على هذا الجهاز فقط. سجّل الدخول بحساب Google لحفظها ومزامنتها (سننقل عناصرك تلقائيًا).' : '👤 Guest mode: your data lives on this device only. Sign in with Google to back up & sync (your items will be carried over).'}</p><button class="btn btn-primary" onclick="openAccountSwitcher()">${ar ? 'تسجيل الدخول بحساب Google' : 'Sign in with Google'}</button>` : ''}`;
+    };
+
+    /* ---------- text fields: automatic direction for user-typed text ---------- */
+    document.addEventListener('focusin', e => {
+        const el = e.target;
+        if (!el || !el.matches || el.hasAttribute('dir') || el.classList.contains('key-input')) return;
+        if (el.matches('textarea, input[type="text"], input[type="search"], input:not([type])')) el.setAttribute('dir', 'auto');
+    });
+
+    initSidebar();
+    aiUpdateIndicators();
+})();
+
     </script>
 </body>
 </html>

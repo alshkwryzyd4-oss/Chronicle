@@ -1,7 +1,7 @@
 // Minimal service worker - caches the app shell so Chronicle can be
 // installed to the home screen and still opens (login screen) offline.
 // Your actual data always comes from Google Drive, not from this cache.
-const CACHE_NAME = 'chronicle-shell-v3';
+const CACHE_NAME = 'chronicle-shell-v4';
 const SHELL_FILES = [
     './',
     './index.html',
@@ -31,9 +31,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-    // Network-first for everything (so you always get your latest code/data when online),
-    // falling back to the cached app shell only when there's no connection.
-    event.respondWith(
-        fetch(event.request).catch(() => caches.match(event.request))
-    );
+    const req = event.request;
+    // Only handle same-origin GETs. API calls (Gemini streaming, TMDb, Drive...) go straight to the
+    // network so the service worker can never interfere with streamed responses.
+    if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+    // Network-first so you always get the latest code when online; cached shell only as an offline fallback.
+    event.respondWith(fetch(req).catch(() => caches.match(req)));
 });
