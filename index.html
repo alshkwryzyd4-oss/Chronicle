@@ -2,7 +2,10 @@
 <html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Chronicle | Personal Media Archive</title>
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -533,6 +536,60 @@
             .media-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
             .stats-grid { grid-template-columns: repeat(2, 1fr); }
         }
+
+        /* ===== v3: new themes ===== */
+        [data-theme="aurora"] { --bg:#07131a; --surface:#0f2530; --surface-hover:#17394a; --primary:#2dd4bf; --primary-hover:#14b8a6; --text:#e6fffb; --text-muted:#8fc9c0; --border:#1d4a57; }
+        [data-theme="royal"] { --bg:#0b1020; --surface:#141b33; --surface-hover:#1e2748; --primary:#e6b450; --primary-hover:#c99a38; --text:#f7f1e1; --text-muted:#a9a38f; --border:#2a3358; }
+        [data-theme="crimson"] { --bg:#140708; --surface:#220e10; --surface-hover:#33161a; --primary:#ef4444; --primary-hover:#dc2626; --text:#fff1f1; --text-muted:#c99a9a; --border:#4a2024; }
+        [data-theme="sakura"] { --bg:#fdf2f6; --surface:#ffffff; --surface-hover:#ffeaf1; --primary:#ec4899; --primary-hover:#db2777; --text:#3b1830; --text-muted:#8a5b78; --border:#f6cfe0; }
+        [data-theme="coffee"] { --bg:#1a1410; --surface:#261d17; --surface-hover:#35291f; --primary:#c8956b; --primary-hover:#b07b52; --text:#f5ebe0; --text-muted:#b8a18d; --border:#43342a; }
+        [data-theme="matrix"] { --bg:#020a04; --surface:#06170a; --surface-hover:#0a2610; --primary:#22ff66; --primary-hover:#17d453; --text:#c8ffd8; --text-muted:#5fb87a; --border:#0f4a1f; }
+
+        [data-theme="burgundy"] { --bg:#1a0610; --surface:#2a0c1a; --surface-hover:#3d1226; --primary:#b3294e; --primary-hover:#8f1d3d; --text:#fbeef2; --text-muted:#c493a3; --border:#55182f; }
+
+        /* ===== v3: login / guest / trust ===== */
+        .guest-btn { display:flex; align-items:center; gap:.6rem; padding:.8rem 1.4rem; border-radius:999px; border:1px solid var(--border); background:color-mix(in srgb, var(--surface) 80%, transparent); color:var(--text); font-weight:600; font-size:.95rem; cursor:pointer; position:relative; overflow:hidden; transition:transform .2s, border-color .2s, box-shadow .3s; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); }
+        .guest-btn:hover { border-color:var(--primary); box-shadow:0 0 24px color-mix(in srgb, var(--primary) 30%, transparent); }
+        .guest-btn:active { transform:scale(.96); }
+        .guest-hint { font-size:.74rem; color:var(--text-muted); margin-top:-.8rem; }
+        .trust-card { max-width:360px; width:100%; display:flex; flex-direction:column; gap:.6rem; padding:.9rem 1rem; border-radius:16px; background:color-mix(in srgb, var(--surface) 70%, transparent); border:1px solid var(--border); text-align:start; -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+        .trust-row { display:flex; gap:.7rem; align-items:flex-start; font-size:.8rem; line-height:1.5; }
+        .trust-row small { display:block; opacity:.65; font-size:.7rem; direction:ltr; text-align:start; }
+        .trust-link { font-size:.75rem; color:var(--primary); text-align:center; text-decoration:none; }
+        #loginScreen > * { animation: fxRise .7s cubic-bezier(.2,.8,.2,1) backwards; }
+        #loginScreen > *:nth-child(3) { animation-delay:.08s } #loginScreen > *:nth-child(4) { animation-delay:.16s } #loginScreen > *:nth-child(5) { animation-delay:.24s }
+        #loginScreen > *:nth-child(6) { animation-delay:.3s } #loginScreen > *:nth-child(7) { animation-delay:.36s } #loginScreen > *:nth-child(8) { animation-delay:.42s } #loginScreen > *:nth-child(9) { animation-delay:.5s }
+        #loginScreen .brand-lg img { animation: fxFloat 4s ease-in-out infinite; filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--primary) 45%, transparent)); }
+
+        /* ===== v3: effects ===== */
+        @keyframes fxRise { from { opacity:0; transform: translateY(22px) scale(.97); } to { opacity:1; transform:none; } }
+        @keyframes fxFloat { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+        @keyframes fxBlob { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6vw,4vh,0) scale(1.15); } }
+        @keyframes fxShimmer { to { background-position: -200% 0; } }
+        @keyframes fxRipple { to { transform: scale(3.2); opacity:0; } }
+        @keyframes fxVtOut { to { opacity:0; transform: scale(.985); } }
+        @keyframes fxVtIn { from { opacity:0; transform: translateY(14px); } }
+        .fx-in { animation: fxRise .55s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--i, 0) * 38ms); }
+        #fxAurora { position:fixed; inset:0; z-index:-1; pointer-events:none; overflow:hidden; }
+        #fxAurora i { position:absolute; width:60vmax; height:60vmax; border-radius:50%; background: radial-gradient(circle, color-mix(in srgb, var(--primary) 34%, transparent), transparent 68%); opacity:.38; will-change: transform; animation: fxBlob 20s ease-in-out infinite; }
+        #fxAurora i:nth-child(1) { top:-25vmax; inset-inline-start:-15vmax; }
+        #fxAurora i:nth-child(2) { bottom:-28vmax; inset-inline-end:-18vmax; animation-duration:26s; animation-delay:-8s; }
+        #fxAurora i:nth-child(3) { top:30vh; inset-inline-start:30vw; width:40vmax; height:40vmax; opacity:.2; animation-duration:32s; animation-delay:-14s; }
+        html[data-fx="lite"] #fxAurora, html[data-fx="off"] #fxAurora { display:none; }
+        .main-content, .sidebar, body { background-color: transparent; }
+        html { background: var(--bg); }
+        .fx-ripple { position:absolute; border-radius:50%; width:80px; height:80px; margin:-40px 0 0 -40px; background: color-mix(in srgb, var(--primary) 45%, white 10%); opacity:.45; transform: scale(0); animation: fxRipple .6s ease-out forwards; pointer-events:none; }
+        .btn, .google-btn, .nav-item { position:relative; overflow:hidden; }
+        .btn:hover { box-shadow: 0 6px 22px color-mix(in srgb, var(--primary) 28%, transparent); }
+        .media-card.fx-tilt { transform: perspective(800px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(var(--ty,0)); transition: transform .15s ease-out; }
+        .media-card:active { transform: scale(.965); transition: transform .12s; }
+        .search-skel { height:50px; margin:.4rem; border-radius:10px; background: linear-gradient(90deg, var(--surface-hover) 25%, color-mix(in srgb, var(--surface-hover) 60%, var(--primary) 12%) 50%, var(--surface-hover) 75%); background-size:200% 100%; animation: fxShimmer 1.2s linear infinite; }
+        .search-result-row { animation: fxRise .35s ease backwards; }
+        .search-foot { padding:.4rem .6rem; font-size:.7rem; color:var(--text-muted); text-align:center; }
+        ::view-transition-old(root) { animation: fxVtOut .2s ease both; }
+        ::view-transition-new(root) { animation: fxVtIn .38s cubic-bezier(.2,.8,.2,1) both; }
+        html[data-fx="off"] *, html[data-fx="off"] *::before, html[data-fx="off"] *::after { animation: none !important; transition: none !important; }
+        @media (prefers-reduced-motion: reduce) { html:not([data-fx="full"]) * { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
     </style>
 </head>
 <body>
@@ -548,7 +605,7 @@
             <img src="data:image/png;base64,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" alt="Chronicle" style="height:40px; width:auto;">
             Chronicle
         </div>
-        <p id="loginDesc">Chronicle now lives in your Google Drive, so your archive is never at risk of being lost or overwritten. Sign in to continue.<br>سجلّاتي الآن محفوظة في Google Drive الخاص بك، فلا يضيع أرشيفك ولا يُستبدل بالخطأ أبدًا. سجّل الدخول للمتابعة.</p>
+        <p id="loginDesc">أرشيفك الشخصي للأنمي والأفلام والألعاب — احفظه في Google Drive ليبقى معك على كل أجهزتك، أو جرّب التطبيق فورًا كزائر.<br><span dir="ltr" style="opacity:.75">Your personal media archive — back it up with Google, or just try it as a guest.</span></p>
 
         <div id="connectStatusPill" class="connect-status-pill">
             <span class="connect-status-dot"></span>
@@ -566,7 +623,14 @@
             <span id="signInLabel">Sign in with Google / تسجيل الدخول بحساب Google</span>
         </button>
         <div id="loginStatus"></div>
-        <p style="font-size:0.75rem; opacity:0.6; max-width:340px;">Your data is stored privately in your own Google account. An internet connection is required to use Chronicle.<br>بياناتك تُحفظ بشكل خاص في حساب Google الخاص بك فقط. يلزم الاتصال بالإنترنت لاستخدام سجلّاتي.</p>
+        <button class="guest-btn" id="guestBtn" onclick="enterGuest()"><span>👤</span><span>المتابعة كزائر · Continue as guest</span></button>
+        <p class="guest-hint">كزائر تُحفظ بياناتك على هذا الجهاز فقط · Guest data stays on this device only</p>
+        <div class="trust-card">
+            <div class="trust-row"><span>🔒</span><span>نصل فقط إلى مجلد مخفي خاص بالتطبيق داخل Drive — لا نرى ملفاتك ولا بريدك.<small>Only a hidden app folder - never your files or email.</small></span></div>
+            <div class="trust-row"><span>🚫</span><span>لا إعلانات، ولا نبيع بياناتك، ولا نشاركها مع أحد.<small>No ads, no selling, no sharing.</small></span></div>
+            <div class="trust-row"><span>🗑️</span><span>يمكنك حذف كل شيء وسحب الإذن في أي وقت من حساب Google.<small>Delete everything / revoke access anytime.</small></span></div>
+            <a href="privacy.html" class="trust-link">سياسة الخصوصية · Privacy policy</a>
+        </div>
         <div class="site-credit">Chronicle <span class="heart">♥</span> by Zayd Chkouri</div>
     </div>
 
@@ -1075,7 +1139,7 @@
         const GOOGLE_CLIENT_ID = "758332199660-euui3k1lqp6rtubopkpfouj0ccb515nr.apps.googleusercontent.com";
         const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/userinfo.email https://www.googleapis.com/auth/userinfo.profile";
         const DRIVE_FILE_NAME = "chronicle_data.json";
-        const APP_VERSION = "2.2.0"; // bump this whenever the app is meaningfully updated
+        const APP_VERSION = "3.0.0"; // bump this whenever the app is meaningfully updated
 
         // --- LIVE SEARCH API KEYS ---
         // Anime uses Jikan (MyAnimeList) + AniList together - neither needs a key.
@@ -1093,6 +1157,10 @@
         // scanning the way a hardcoded key would.
         // Get a free key: console.cloud.google.com → new project → enable "YouTube Data
         // API v3" → Credentials → Create API Key. No OAuth, no billing required for this.
+        const TMDB_KEY_STORAGE = 'chronicle_tmdb_api_key';
+        const RAWG_KEY_STORAGE = 'chronicle_rawg_api_key';
+        function getTmdbKey() { const k = (localStorage.getItem(TMDB_KEY_STORAGE) || '').trim(); return k || (TMDB_API_KEY.includes('PUT_YOUR') ? '' : TMDB_API_KEY); }
+        function getRawgKey() { const k = (localStorage.getItem(RAWG_KEY_STORAGE) || '').trim(); return k || (RAWG_API_KEY.includes('PUT_YOUR') ? '' : RAWG_API_KEY); }
         const YOUTUBE_KEY_STORAGE = 'chronicle_youtube_api_key';
         function getYoutubeKey() { return (localStorage.getItem(YOUTUBE_KEY_STORAGE) || '').trim(); }
         function setYoutubeKey(key) { localStorage.setItem(YOUTUBE_KEY_STORAGE, (key || '').trim()); }
@@ -1126,7 +1194,8 @@
             showToast(t('geminiKeyRemoved'));
             navigate('settings');
         }
-        const GEMINI_MODEL = "gemini-3.6-flash";
+        const GEMINI_MODELS = ["gemini-3.5-flash", "gemini-flash-latest", "gemini-2.5-flash"]; // tried in order
+        const GEMINI_MODEL = GEMINI_MODELS[0];
         const ACCOUNTS_KEY = "chronicle_accounts";
         const LAST_EMAIL_KEY = "chronicle_last_email";
 
@@ -1470,6 +1539,7 @@
                     state.top10 = parsed.top10 || { anime: [], animemovie: [], series: [], movies: [], games: [] };
                     lastSyncedAt = Date.now();
                     setConnectProgress(90, isAr ? 'جارٍ التجهيز...' : 'Finishing up...');
+                    mergeGuestCarry();
                 }
                 normalizeTop10();
                 if (!state.settings.sortBy) state.settings.sortBy = 'dateAdded';
@@ -1507,6 +1577,7 @@
                 const stored = getStoredAccounts().find(a => a.email === lastEmail);
                 if (stored) currentAccount = stored;
             }
+            if (localStorage.getItem('chronicle_guest') === '1' && !lastEmail) { enterGuest(); return; }
             beginConnectFlow();
         }
 
@@ -1605,6 +1676,8 @@
             if (accessToken && navigator.onLine) {
                 clearTimeout(saveTimeout);
                 saveTimeout = setTimeout(saveStateToDrive, 150);
+            } else if (isGuest()) {
+                setSyncStatus('', false);
             } else {
                 setSyncStatus(state.settings.lang === 'ar' ? '⚠ الاتصال مفقود - سيُحفظ في Drive فور عودته' : '⚠ Connection lost - will save to Drive once back online', true);
             }
@@ -1630,7 +1703,7 @@
             if (!appAlreadyRendered) return;
             setSyncStatus(state.settings.lang === 'ar' ? 'عاد الاتصال - جارٍ المزامنة...' : 'Back online - syncing...', false);
             if (accessToken) backgroundSync();
-            else attemptSilentSignIn();
+            else if (!isGuest()) attemptSilentSignIn();
         });
         window.addEventListener('offline', () => {
             if (!appAlreadyRendered) return;
@@ -2317,6 +2390,13 @@
                             <option value="mint" ${state.settings.theme === 'mint' ? 'selected' : ''}>Mint</option>
                             <option value="rose" ${state.settings.theme === 'rose' ? 'selected' : ''}>Rose</option>
                             <option value="slate" ${state.settings.theme === 'slate' ? 'selected' : ''}>Slate</option>
+                            <option value="aurora" ${state.settings.theme === 'aurora' ? 'selected' : ''}>Aurora ✨</option>
+                            <option value="royal" ${state.settings.theme === 'royal' ? 'selected' : ''}>Royal Gold</option>
+                            <option value="crimson" ${state.settings.theme === 'crimson' ? 'selected' : ''}>Crimson</option>
+                            <option value="sakura" ${state.settings.theme === 'sakura' ? 'selected' : ''}>Sakura 🌸</option>
+                            <option value="coffee" ${state.settings.theme === 'coffee' ? 'selected' : ''}>Coffee ☕</option>
+                            <option value="matrix" ${state.settings.theme === 'matrix' ? 'selected' : ''}>Matrix</option>
+                            <option value="burgundy" ${state.settings.theme === 'burgundy' ? 'selected' : ''}>Burgundy 🍷</option>
                         </select>
 
                         <div style="height:1px; background:var(--border); margin: 1rem 0;"></div>
@@ -2343,6 +2423,7 @@
                             <button class="btn btn-surface" style="flex:1" onclick="clearYoutubeKeyFromSettings()">${t('geminiKeyClear')}</button>
                         </div>
 
+${renderExtraSettings()}
                         <div style="height:1px; background:var(--border); margin: 1rem 0;"></div>
                         
                         <div class="flex gap-4">
@@ -2453,7 +2534,7 @@
         let aiChatLog = [];
         let aiBusy = false;
 
-        const VALID_THEMES = ['chronicle', 'dark', 'light', 'cyberpunk', 'ocean', 'forest', 'purple-galaxy', 'amoled', 'sunset', 'mint', 'rose', 'slate'];
+        const VALID_THEMES = ['chronicle', 'dark', 'light', 'cyberpunk', 'ocean', 'forest', 'purple-galaxy', 'amoled', 'sunset', 'mint', 'rose', 'slate', 'aurora', 'royal', 'crimson', 'sakura', 'coffee', 'matrix', 'burgundy'];
         const VALID_CATEGORIES = ['anime', 'animemovie', 'movie', 'series', 'game', 'music'];
         const VALID_STATUSES = ['completed', 'watching', 'planto', 'dropped'];
 
@@ -2581,7 +2662,7 @@ Respond with ONLY a single valid JSON object, no markdown, no code fences, match
   "actions": [
     { "type": "add_item", "title": "string", "category": "anime|animemovie|movie|series|game|music", "artist": "string (required only when category is music, otherwise omit)", "year": number|null, "status": "completed|watching|planto|dropped" },
     { "type": "delete_item", "title": "string" },
-    { "type": "change_theme", "theme": "chronicle|dark|light|cyberpunk|ocean|forest|purple-galaxy|amoled|sunset|mint|rose|slate" }
+    { "type": "change_theme", "theme": "chronicle|dark|light|cyberpunk|ocean|forest|purple-galaxy|amoled|sunset|mint|rose|slate|aurora|royal|crimson|sakura|coffee|matrix|burgundy" }
   ]
 }
 Rules:
@@ -2612,11 +2693,7 @@ Rules:
                 generationConfig: { responseMimeType: 'application/json', temperature: 0.4 }
             };
 
-            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'x-goog-api-key': getGeminiKey() },
-                body: JSON.stringify(body)
-            });
+            const res = await geminiFetch(body);
 
             if (!res.ok) {
                 const errText = await res.text().catch(() => '');
@@ -2960,11 +3037,11 @@ Rules:
         }
 
         async function searchTMDb(query, type) {
-            if (TMDB_API_KEY.includes('PUT_YOUR_TMDB_API_KEY_HERE')) {
+            if (!getTmdbKey()) {
                 throw new Error('TMDb API key not configured');
             }
             const endpoint = type === 'tv' ? 'tv' : 'movie';
-            const res = await fetch(`https://api.themoviedb.org/3/search/${endpoint}?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&include_adult=false`);
+            const res = await fetch(`https://api.themoviedb.org/3/search/${endpoint}?api_key=${getTmdbKey()}&query=${encodeURIComponent(query)}&include_adult=false`);
             if (!res.ok) throw new Error('TMDb request failed: ' + res.status);
             const data = await res.json();
             return (data.results || []).slice(0, 6).map(r => ({
@@ -2979,10 +3056,10 @@ Rules:
         }
 
         async function searchRAWG(query) {
-            if (RAWG_API_KEY.includes('PUT_YOUR_RAWG_API_KEY_HERE')) {
+            if (!getRawgKey()) {
                 throw new Error('RAWG API key not configured');
             }
-            const res = await fetch(`https://api.rawg.io/api/games?key=${RAWG_API_KEY}&search=${encodeURIComponent(query)}&page_size=6`);
+            const res = await fetch(`https://api.rawg.io/api/games?key=${getRawgKey()}&search=${encodeURIComponent(query)}&page_size=6`);
             if (!res.ok) throw new Error('RAWG request failed: ' + res.status);
             const data = await res.json();
             return (data.results || []).map(g => ({
@@ -3116,7 +3193,7 @@ Rules:
         // The TMDb search endpoint doesn't include runtime/season/episode counts - those only
         // come from the details endpoint, so we fetch them once a specific result is picked.
         async function fetchTMDbDetails(id, type) {
-            const res = await fetch(`https://api.themoviedb.org/3/${type}/${id}?api_key=${TMDB_API_KEY}`);
+            const res = await fetch(`https://api.themoviedb.org/3/${type}/${id}?api_key=${getTmdbKey()}`);
             if (!res.ok) throw new Error('TMDb details request failed: ' + res.status);
             const d = await res.json();
             if (type === 'tv') {
@@ -3944,6 +4021,148 @@ Rules:
             });
         }
 
+    </script>
+
+    <script>
+    /* ===== Chronicle v3 add-ons ===== */
+    // 1) Timeout for every API call so one slow/blocked service can never hang the UI
+    (function () {
+        const _f = window.fetch.bind(window);
+        window.fetch = function (u, o) {
+            o = o || {};
+            if (!o.signal && /jikan|themoviedb|rawg\.io|anilist|cheapshark|itunes|googleapis\.com\/youtube|generativelanguage/.test(String(u))) {
+                const c = new AbortController(); setTimeout(() => c.abort(), 9000); o = Object.assign({}, o, { signal: c.signal });
+            }
+            return _f(u, o);
+        };
+    })();
+
+    // 2) Live search: show results as each source answers (no more waiting for the slowest one)
+    async function runLiveSearch(query) {
+        const box = document.getElementById('searchResultsBox');
+        const id = ++searchRequestId;
+        const ar = state.settings.lang === 'ar';
+        let sel = document.getElementById('itemCategory').value; if (sel === 'animemovie') sel = 'movie';
+        const src = [['anime', () => searchAnimeAll(query)], ['movie', () => searchTMDb(query, 'movie')], ['series', () => searchTMDb(query, 'tv')], ['game', () => searchGamesAll(query)], ['music', () => searchMusic(query)]];
+        const got = {}, failed = {}; let pending = src.length;
+        box.classList.remove('hidden');
+        const paint = () => {
+            let results = [];
+            src.forEach(([cat]) => (got[cat] || []).forEach(r => results.push(Object.assign({}, r, { detectedCategory: cat }))));
+            if (sel) results.sort((a, b) => (b.detectedCategory === sel) - (a.detectedCategory === sel));
+            window.__lastSearchResults = results;
+            let html = results.map((r, idx) => `<div class="search-result-row" onclick="applySearchResult(${idx})"><img src="${escapeHtml(r.cover || '')}" loading="lazy" onerror="this.style.visibility='hidden'"><div><div class="sr-title">${escapeHtml(r.title || '')}</div><div class="sr-meta">${escapeHtml([t(r.detectedCategory), r.year, r.extra].filter(Boolean).join(' • '))}</div></div></div>`).join('');
+            if (!results.length && pending) html = '<div class="search-skel"></div><div class="search-skel"></div><div class="search-skel"></div>';
+            if (!results.length && !pending) html = `<div class="search-result-status">${ar ? 'لا توجد نتائج - يمكنك الإضافة يدويًا' : 'No results - you can still add it manually'}</div>`;
+            const fails = Object.keys(failed);
+            if (pending && results.length) html += `<div class="search-foot">${ar ? 'جارٍ تحميل المزيد...' : 'Loading more...'}</div>`;
+            if (!pending && fails.length) html += `<div class="search-foot">⚠ ${ar ? 'تعذّر الوصول إلى' : 'Unavailable'}: ${fails.map(c => t(c)).join('، ')}</div>`;
+            box.innerHTML = html;
+        };
+        paint();
+        src.forEach(([cat, fn]) => {
+            Promise.resolve().then(fn).then(r => { got[cat] = r || []; }).catch(e => { failed[cat] = e && e.message; console.warn('search failed', cat, e); })
+                .finally(() => { if (id !== searchRequestId) return; pending--; paint(); });
+        });
+    }
+
+    // 3) Gemini: try each model name until one works
+    async function geminiFetch(body) {
+        let last;
+        for (const m of GEMINI_MODELS) {
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': getGeminiKey() }, body: JSON.stringify(body) });
+            if (res.ok) return res;
+            last = res;
+            if (res.status !== 404 && res.status !== 400) break; // key/quota problems won't be fixed by another model
+        }
+        return last;
+    }
+
+    // 4) Guest mode (data stays on this device in IndexedDB)
+    function isGuest() { return localStorage.getItem('chronicle_guest') === '1' && currentAccount && currentAccount.email === LOCAL_ACCOUNT.email && !accessToken; }
+    async function enterGuest() {
+        localStorage.setItem('chronicle_guest', '1');
+        currentAccount = LOCAL_ACCOUNT; accessToken = null; driveFileId = null; signInLock = false;
+        try { const rec = await idbGet(LOCAL_ACCOUNT.email); if (rec && rec.state) state = rec.state; } catch (e) { console.warn(e); }
+        if (!state.settings) state.settings = { lang: 'ar', theme: 'chronicle' };
+        if (!state.data) state.data = [];
+        if (!state.unlockedAchievements) state.unlockedAchievements = [];
+        normalizeTop10();
+        if (!state.settings.sortBy) state.settings.sortBy = 'dateAdded';
+        if (!state.settings.sortDir) state.settings.sortDir = 'desc';
+        applySettings(); renderSidebar(); renderSidebarAccountWidget(); navigate('dashboard');
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('appContainer').classList.remove('hidden');
+        document.getElementById('loginScreenClose').style.display = 'none';
+        hideConnectProgress(); appAlreadyRendered = true;
+    }
+    function mergeGuestCarry() {
+        localStorage.removeItem('chronicle_guest');
+        const c = window.__guestCarry; window.__guestCarry = null;
+        if (!c || !c.length) return;
+        const key = i => ((i.category || '') + '|' + (i.title || '')).toLowerCase();
+        const have = new Set(state.data.map(key)); let n = 0;
+        c.forEach(i => { if (!have.has(key(i))) { state.data.push(i); have.add(key(i)); n++; } });
+        if (n) setTimeout(saveState, 800);
+    }
+    ['signIn', 'signInAs'].forEach(n => { const o = window[n]; window[n] = function () { if (isGuest() && state.data.length) window.__guestCarry = JSON.parse(JSON.stringify(state.data)); return o.apply(this, arguments); }; });
+
+    // 5) Extra settings block (API keys + effects + guest note)
+    function renderExtraSettings() {
+        const ar = state.settings.lang === 'ar', fx = fxMode();
+        const keyRow = (id, storage, label, desc, ph) => `<label>${label} ${localStorage.getItem(storage) ? '<span style="color:var(--success);font-weight:600">✓</span>' : ''}</label><p style="color:var(--text-muted);font-size:.8rem;margin-top:-.5rem">${desc}</p><input type="password" id="${id}" class="input" style="margin-bottom:.5rem" placeholder="${ph}" value="${escapeHtml(localStorage.getItem(storage) || '')}"><div class="flex gap-4"><button class="btn btn-primary" style="flex:1" onclick="saveExtraKey('${id}','${storage}')">${ar ? 'حفظ' : 'Save'}</button><button class="btn btn-surface" style="flex:1" onclick="saveExtraKey('${id}','${storage}',true)">${ar ? 'إزالة' : 'Remove'}</button></div>`;
+        return `<div style="height:1px;background:var(--border);margin:1rem 0"></div>
+            ${keyRow('rawgKeyInput', RAWG_KEY_STORAGE, ar ? 'مفتاح RAWG (الألعاب)' : 'RAWG API Key (games)', ar ? 'اختياري - يعطي نتائج ألعاب أدق مع تقييمات ومنصات. مجاني من rawg.io/apidocs' : 'Optional - richer game results with ratings & platforms. Free at rawg.io/apidocs', ar ? 'ألصق مفتاح RAWG هنا' : 'Paste your RAWG key')}
+            <div style="height:1px;background:var(--border);margin:1rem 0"></div>
+            ${keyRow('tmdbKeyInput', TMDB_KEY_STORAGE, ar ? 'مفتاح TMDb (الأفلام والمسلسلات)' : 'TMDb API Key (movies & TV)', ar ? 'اختياري - لديك مفتاح افتراضي، ضع مفتاحك الخاص إذا توقف. مجاني من themoviedb.org/settings/api' : 'Optional - a default key is built in; add your own if it stops working. Free at themoviedb.org/settings/api', ar ? 'ألصق مفتاح TMDb هنا' : 'Paste your TMDb key')}
+            <div style="height:1px;background:var(--border);margin:1rem 0"></div>
+            <label>${ar ? 'المؤثرات البصرية' : 'Visual effects'}</label>
+            <select class="input" onchange="setFx(this.value)"><option value="full" ${fx === 'full' ? 'selected' : ''}>${ar ? 'كاملة (موصى بها لهاتفك)' : 'Full (recommended)'}</option><option value="lite" ${fx === 'lite' ? 'selected' : ''}>${ar ? 'خفيفة' : 'Lite'}</option><option value="off" ${fx === 'off' ? 'selected' : ''}>${ar ? 'بدون' : 'Off'}</option></select>
+            ${isGuest() ? `<p style="color:var(--warning);font-size:.82rem">${ar ? '👤 أنت في وضع الزائر: بياناتك على هذا الجهاز فقط. سجّل الدخول بـ Google لحفظها ومزامنتها (سننقل عناصرك تلقائيًا).' : '👤 Guest mode: your data lives on this device only. Sign in with Google to back up & sync (your items will be carried over).'}</p><button class="btn btn-primary" onclick="openAccountSwitcher()">${ar ? 'تسجيل الدخول بحساب Google' : 'Sign in with Google'}</button>` : ''}`;
+    }
+    function saveExtraKey(id, storage, remove) {
+        const v = remove ? '' : (document.getElementById(id).value || '').trim();
+        if (v) localStorage.setItem(storage, v); else localStorage.removeItem(storage);
+        showToast(state.settings.lang === 'ar' ? 'تم التحديث' : 'Updated'); navigate('settings');
+    }
+
+    // 6) Effects engine
+    function fxMode() { return localStorage.getItem('chronicle_fx') || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'lite' : 'full'); }
+    function setFx(v) { localStorage.setItem('chronicle_fx', v); document.documentElement.setAttribute('data-fx', v); }
+    (function () {
+        document.documentElement.setAttribute('data-fx', fxMode());
+        const aur = document.createElement('div'); aur.id = 'fxAurora'; aur.innerHTML = '<i></i><i></i><i></i>'; document.body.prepend(aur);
+        // staggered entrance for anything new in the main view
+        const SEL = '.media-card, .card, .rank-item, .ach-card, .stat-card, .timeline-item';
+        const vc = document.getElementById('viewContainer');
+        if (vc) new MutationObserver(() => {
+            vc.querySelectorAll(SEL).forEach((el, i) => { if (!el.dataset.fx) { el.dataset.fx = 1; el.style.setProperty('--i', Math.min(i, 28)); el.classList.add('fx-in'); } });
+        }).observe(vc, { childList: true, subtree: true });
+        // ripple
+        document.addEventListener('pointerdown', e => {
+            if (fxMode() === 'off') return;
+            const b = e.target.closest && e.target.closest('.btn, .google-btn, .guest-btn, .nav-item'); if (!b) return;
+            const r = b.getBoundingClientRect(), d = document.createElement('span'); d.className = 'fx-ripple';
+            d.style.left = (e.clientX - r.left) + 'px'; d.style.top = (e.clientY - r.top) + 'px'; b.appendChild(d); setTimeout(() => d.remove(), 650);
+        }, { passive: true });
+        // 3D tilt (mouse/trackpad only - phones use the press effect)
+        if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+            document.addEventListener('pointermove', e => {
+                if (fxMode() !== 'full') return;
+                const c = e.target.closest && e.target.closest('.media-card'); if (!c) return;
+                const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+                c.classList.add('fx-tilt'); c.style.setProperty('--ry', (x * 12) + 'deg'); c.style.setProperty('--rx', (-y * 12) + 'deg'); c.style.setProperty('--ty', '-4px');
+            }, { passive: true });
+            document.addEventListener('pointerout', e => { const c = e.target.closest && e.target.closest('.media-card'); if (c) { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); c.style.setProperty('--ty', '0'); } }, { passive: true });
+        }
+        // smooth page transitions for taps on the menu / tabs
+        const _nav = window.navigate;
+        window.navigate = function (v) {
+            const ev = window.event, fromUi = ev && ev.target && ev.target.closest && ev.target.closest('.nav-item, .bottom-tab-btn, .ai-fab');
+            if (fxMode() === 'full' && fromUi && document.startViewTransition && appAlreadyRendered && v !== currentView) { try { document.startViewTransition(() => _nav(v)); return; } catch (e) { } }
+            return _nav(v);
+        };
+    })();
     </script>
 </body>
 </html>
